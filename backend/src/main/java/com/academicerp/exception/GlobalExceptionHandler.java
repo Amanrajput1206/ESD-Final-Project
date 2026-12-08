@@ -1,11 +1,15 @@
 package com.academicerp.exception;
 
 import com.academicerp.dto.ApiError;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.exc.InputCoercionException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -47,19 +51,30 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest req) {
         Throwable cause = ex.getCause();
-        if (cause instanceof MismatchedInputException mie && !mie.getPath().isEmpty()) {
-            String field = mie.getPath().stream()
+        // Jackson knows which field failed (JsonMappingException carries the path).
+        if (cause instanceof JsonMappingException jme && !jme.getPath().isEmpty()) {
+            String field = jme.getPath().stream()
                     .map(ref -> ref.getFieldName() != null ? ref.getFieldName() : "[" + ref.getIndex() + "]")
                     .collect(Collectors.joining(".")).replace(".[", "[");
             String message = "Invalid value";
-            if (mie instanceof InvalidFormatException ife && ife.getTargetType() != null
+            if (jme instanceof InvalidFormatException ife && ife.getTargetType() != null
                     && ife.getTargetType().isEnum()) {
                 message = "Invalid value '" + ife.getValue() + "'. Allowed: "
                         + Arrays.toString(ife.getTargetType().getEnumConstants());
-            } else if (mie instanceof InvalidFormatException ife) {
+            } else if (jme instanceof InvalidFormatException ife) {
                 message = "Invalid value '" + ife.getValue() + "'";
+            } else if (jme.getCause() instanceof InputCoercionException) {
+                // A number too big for its Java type, e.g. credits = 99999999999 (overflows int).
+                message = "Number is out of range";
             }
             return build(HttpStatus.BAD_REQUEST, "Request contains an invalid value", req, Map.of(field, message));
+        }
+        // Same overflow, reported by the parser without a path.
+        if (cause instanceof InputCoercionException ice) {
+            JsonParser parser = ice.getProcessor();
+            String field = parser != null ? parser.getParsingContext().getCurrentName() : null;
+            String message = "Number is out of range";
+            return build(HttpStatus.BAD_REQUEST, message, req, field == null ? null : Map.of(field, message));
         }
         return build(HttpStatus.BAD_REQUEST, "Request body is missing or is not valid JSON", req, null);
     }
@@ -96,6 +111,14 @@ public class GlobalExceptionHandler {
         log.warn("Data integrity violation on {}: {}", req.getRequestURI(), ex.getMostSpecificCause().getMessage());
         return build(HttpStatus.CONFLICT,
                 "The data conflicts with existing records (duplicate or invalid reference)", req, null);
+    }
+
+    /** MySQL is down or unreachable: an infrastructure problem, not a bug in the request. 503 instead of 500. */
+    @ExceptionHandler({CannotCreateTransactionException.class, DataAccessResourceFailureException.class})
+    public ResponseEntity<ApiError> handleDatabaseDown(Exception ex, HttpServletRequest req) {
+        log.error("Database unavailable on {} {}: {}", req.getMethod(), req.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.SERVICE_UNAVAILABLE,
+                "The database is currently unavailable. Please try again shortly.", req, null);
     }
 
     /**
