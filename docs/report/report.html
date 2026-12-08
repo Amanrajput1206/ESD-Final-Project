@@ -37,6 +37,9 @@
   figure { margin: 6pt 0 8pt; text-align: center; page-break-inside: avoid; }
   figure img { max-width: 100%; border: 0.6pt solid #d1d5db; }
   figcaption { font-size: 8.4pt; color: #4b5563; margin-top: 3pt; }
+  table.grid.tight { font-size: 8pt; margin-bottom: 6pt; }
+  table.grid.tight th, table.grid.tight td { padding: 1.6pt 4pt; }
+  .tcap { font-size: 8.4pt; color: #4b5563; text-align: center; margin: -4pt 0 8pt; }
   .note { font-size: 8.6pt; color: #374151; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
   .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 10pt; }
@@ -45,20 +48,23 @@
   .shot img { width: 100%; display: block; border: 0; }
   .shot figcaption { text-align: left; }
 
-  /* cover */
-  .cover { height: 297mm; display: flex; flex-direction: column; justify-content: space-between; padding: 30mm 22mm 24mm;
-           background: linear-gradient(180deg, #0f172a 0 82mm, #ffffff 82mm); }
-  .cover .top { color: #e2e8f0; }
-  .cover .course { font-size: 11pt; letter-spacing: .04em; text-transform: uppercase; color: #93c5fd; }
-  .cover .inst { font-size: 12pt; margin-top: 4pt; color: #e2e8f0; }
-  .cover .title { margin-top: 34mm; }
-  .cover .title .kind { font-size: 12pt; color: #1d4ed8; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
-  .cover .title .h { display: block; font-size: 30pt; font-weight: 700; color: #0f172a; line-height: 1.12; margin: 6pt 0 8pt; }
-  .cover .title .sub { font-size: 14pt; color: #334155; }
-  .cover table { border-collapse: collapse; font-size: 11pt; margin-top: 18mm; }
-  .cover td { padding: 4pt 16pt 4pt 0; vertical-align: top; }
-  .cover td:first-child { color: #64748b; font-weight: 600; width: 46mm; }
-  .cover .foot { font-size: 9.5pt; color: #64748b; border-top: 0.8pt solid #cbd5e1; padding-top: 6pt; }
+  /* cover: centred, Word-style title page inside a thin frame */
+  .cover { height: 297mm; padding: 14mm; }
+  .cover .frame { height: 100%; border: 1.2pt solid #1e3a8a; outline: 0.5pt solid #1e3a8a; outline-offset: -4pt;
+                  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16mm 18mm 14mm; }
+  .cover .logo { width: 52mm; margin-bottom: 4mm; }
+  .cover .inst { font-size: 15pt; font-weight: 600; color: #0f172a; margin-top: 2mm; }
+  .cover .course { font-size: 12pt; color: #334155; margin-top: 3pt; }
+  .cover .rule { width: 110mm; border-top: 1.2pt solid #1e3a8a; margin: 12mm 0; }
+  .cover .kind { font-size: 12pt; letter-spacing: .14em; text-transform: uppercase; color: #1e3a8a; font-weight: 600; }
+  .cover .h { font-size: 28pt; font-weight: 700; color: #0f172a; line-height: 1.15; margin: 6mm 0 4mm; }
+  .cover .sub { font-size: 14pt; color: #334155; }
+  .cover .sub2 { font-size: 11pt; color: #64748b; margin-top: 3pt; }
+  .cover .label { font-size: 11pt; color: #64748b; font-style: italic; }
+  .cover .name { font-size: 16pt; font-weight: 600; color: #0f172a; margin-top: 4pt; }
+  .cover .roll { font-size: 12pt; color: #334155; margin-top: 2pt; }
+  .cover .spacer { flex: 1; }
+  .cover .bottom { font-size: 10.5pt; color: #334155; line-height: 1.6; }
 
   /* index */
   .toc { list-style: none; margin: 8pt 0 0; padding: 0; font-size: 10.5pt; }
@@ -70,32 +76,30 @@
   .toc li.main { font-weight: 600; }
   .lists { margin-top: 14pt; display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; font-size: 9pt; }
   .lists h2 { margin-top: 0; }
-  .lists ol { margin-left: 13pt; }
+  .lists table.grid { font-size: 8.6pt; }
+  .lot .n { width: 9mm; text-align: center; }
+  .lot .pg { width: 12mm; text-align: center; }
 </style>
 </head>
 <body>
 
 <!-- ============================== COVER ============================== -->
-<section class="cover">
-  <div class="top">
-    <div class="course">CSE513B · Enterprise Software Development</div>
-    <div class="inst">International Institute of Information Technology Bangalore</div>
-  </div>
-  <div class="title">
-    <div class="kind">Mini Project Report</div>
-    <div class="h">Academic ERP: Course Creation</div>
-    <div class="sub">Use Case 2.2 &middot; React, Spring Boot, MySQL and Google OAuth 2.0</div>
-    <table>
-      <tr><td>Submitted by</td><td>Aman Rajput</td></tr>
-      <tr><td>Roll number</td><td>MT2026006</td></tr>
-      <tr><td>Use case</td><td>2.2 Course Creation (individual project)</td></tr>
-      <tr><td>Repository</td><td>github.com/Amanrajput1206/ESD-Final-Project</td></tr>
-      <tr><td>Date</td><td>{{DATE}}</td></tr>
-    </table>
-  </div>
-  <div class="foot">Deliverables covered: working software (React + Spring Boot + Google OAuth with Admin and Normal User roles),
-  database design (ER and class diagrams, object-relational mapping, SQL scripts) and the material for the demo and viva.</div>
-</section>
+<section class="cover"><div class="frame">
+  <img class="logo" src="assets/logo.png" alt="IIIT Bangalore logo">
+  <div class="inst">International Institute of Information Technology Bangalore</div>
+  <div class="course">CSE513B &middot; Enterprise Software Development</div>
+  <div class="rule"></div>
+  <div class="kind">Mini Project Report</div>
+  <div class="h">Academic ERP:<br>Course Creation</div>
+  <div class="sub">Use Case 2.2</div>
+  <div class="sub2">React &middot; Spring Boot &middot; MySQL &middot; Google OAuth 2.0</div>
+  <div class="rule"></div>
+  <div class="label">Submitted by</div>
+  <div class="name">Aman Rajput</div>
+  <div class="roll">MT2026006</div>
+  <div class="spacer"></div>
+  <div class="bottom">Repository: github.com/Amanrajput1206/ESD-Final-Project<br>{{DATE}}</div>
+</div></section>
 
 <!-- ============================== INDEX ============================== -->
 <section class="chapter">
@@ -123,35 +127,37 @@
 <div class="lists">
   <div>
     <h2>List of figures</h2>
-    <ol>
-      <li>System architecture</li>
-      <li>ER diagram of the 7 tables</li>
-      <li>UML class diagram of the JPA entities</li>
-      <li>OAuth 2.0 / OpenID Connect login sequence</li>
-      <li>Login page</li>
-      <li>Admin: course catalogue</li>
-      <li>Exception flow: browser-side validation</li>
-      <li>Exception flow: duplicate code (409)</li>
-      <li>Normal flow: course created (201)</li>
-      <li>Normal user: read-only catalogue</li>
-      <li>Normal user: 403 Not Authorised</li>
-    </ol>
+    <table class="grid lot">
+      <tr><th class="n">No.</th><th>Figure</th><th class="pg">Page</th></tr>
+      <tr><td class="n">1</td><td>System architecture</td><td class="pg">{{F1}}</td></tr>
+      <tr><td class="n">2</td><td>ER diagram of the 7 tables</td><td class="pg">{{F2}}</td></tr>
+      <tr><td class="n">3</td><td>UML class diagram of the JPA entities</td><td class="pg">{{F3}}</td></tr>
+      <tr><td class="n">4</td><td>OAuth 2.0 / OpenID Connect login sequence</td><td class="pg">{{F4}}</td></tr>
+      <tr><td class="n">5</td><td>Login page</td><td class="pg">{{F5}}</td></tr>
+      <tr><td class="n">6</td><td>Admin: course catalogue</td><td class="pg">{{F6}}</td></tr>
+      <tr><td class="n">7</td><td>Exception flow: browser-side validation</td><td class="pg">{{F7}}</td></tr>
+      <tr><td class="n">8</td><td>Exception flow: duplicate code (409)</td><td class="pg">{{F8}}</td></tr>
+      <tr><td class="n">9</td><td>Normal flow: course created (201)</td><td class="pg">{{F9}}</td></tr>
+      <tr><td class="n">10</td><td>Normal user: read-only catalogue</td><td class="pg">{{F10}}</td></tr>
+      <tr><td class="n">11</td><td>Normal user: 403 Not Authorised</td><td class="pg">{{F11}}</td></tr>
+    </table>
   </div>
   <div>
     <h2>List of tables</h2>
-    <ol>
-      <li>Technologies used</li>
-      <li>Backend and frontend modules</li>
-      <li>Features by role</li>
-      <li>Tables and their role</li>
-      <li>Object-relational mapping</li>
-      <li>Foreign keys and delete rules</li>
-      <li>Role-based access control</li>
-      <li>REST endpoints</li>
-      <li>Create-course request fields</li>
-      <li>Exception to HTTP status mapping</li>
-      <li>Automated test suites</li>
-    </ol>
+    <table class="grid lot">
+      <tr><th class="n">No.</th><th>Table</th><th class="pg">Page</th></tr>
+      <tr><td class="n">1</td><td>Technologies used</td><td class="pg">{{T1}}</td></tr>
+      <tr><td class="n">2</td><td>Backend and frontend modules</td><td class="pg">{{T2}}</td></tr>
+      <tr><td class="n">3</td><td>Features by role</td><td class="pg">{{T3}}</td></tr>
+      <tr><td class="n">4</td><td>Tables and their role</td><td class="pg">{{T4}}</td></tr>
+      <tr><td class="n">5</td><td>Object-relational mapping</td><td class="pg">{{T5}}</td></tr>
+      <tr><td class="n">6</td><td>Foreign keys and delete rules</td><td class="pg">{{T6}}</td></tr>
+      <tr><td class="n">7</td><td>Role-based access control</td><td class="pg">{{T7}}</td></tr>
+      <tr><td class="n">8</td><td>REST endpoints</td><td class="pg">{{T8}}</td></tr>
+      <tr><td class="n">9</td><td>Create-course request fields</td><td class="pg">{{T9}}</td></tr>
+      <tr><td class="n">10</td><td>Exception to HTTP status mapping</td><td class="pg">{{T10}}</td></tr>
+      <tr><td class="n">11</td><td>Automated test suites</td><td class="pg">{{T11}}</td></tr>
+    </table>
   </div>
 </div>
 </section>
@@ -196,7 +202,7 @@ specialisation drop-down.</p>
   <tr><td>Build and test</td><td>Maven, JUnit 5, MockMvc, Spring Security Test</td><td>48 automated backend tests against the real database</td></tr>
   <tr><td>Tooling</td><td>Lombok, Git and GitHub</td><td>Less boilerplate in entities; version control with incremental commits</td></tr>
 </table>
-<p class="note">Table 1. Technologies used.</p>
+<p class="tcap">Table 1. Technologies used.</p>
 </section>
 
 <!-- ============================== 3 ============================== -->
@@ -237,7 +243,7 @@ any controller, and business rules live only in the service layer.</p>
 </table>
 </div>
 </div>
-<p class="note">Table 2. Backend and frontend modules.</p>
+<p class="tcap">Table 2. Backend and frontend modules.</p>
 </section>
 
 <!-- ============================== 4 ============================== -->
@@ -251,7 +257,7 @@ any controller, and business rules live only in the service layer.</p>
   <tr><td>Role badge, log out</td><td>Yes</td><td>Yes</td><td>The navigation bar shows the user's name, an Admin or Normal User badge and a Log out button.</td></tr>
   <tr><td>Clear errors</td><td>Yes</td><td>Yes</td><td>Each field shows its own message, from browser checks and from server checks. Every server error has one JSON shape.</td></tr>
 </table>
-<p class="note">Table 3. Features by role.</p>
+<p class="tcap">Table 3. Features by role.</p>
 <h2>Create-course form</h2>
 <ul>
   <li><b>Course code:</b> 2 to 4 letters and 3 digits, e.g. CS501. Stored in upper case and unique, ignoring case.</li>
@@ -285,7 +291,7 @@ course writes one row into it and rows into three child tables, all in one trans
   <tr><td><code>specialisation_course</code></td><td>Many-to-many link between course and specialisation</td><td>PK; two FKs; UNIQUE (specialisation_id, course_id)</td></tr>
   <tr><td><code>course_prerequisite</code></td><td>Self-referencing many-to-many on courses</td><td>PK; two FKs to courses; UNIQUE (course_id, prerequisite)</td></tr>
 </table>
-<p class="note">Table 4. Tables and their role.</p>
+<p class="tcap">Table 4. Tables and their role.</p>
 </section>
 
 <section class="landscape chapter">
@@ -328,7 +334,7 @@ against the real schema and refuses to start on a mismatch, so the SQL scripts a
   <tr><td><code>SpecialisationCourse</code> &rarr; <code>specialisation_course</code></td><td>id &rarr; id (PK) · specialisation &rarr; specialisation_id (FK) · course &rarr; course_id (FK) · UNIQUE (specialisation_id, course_id)</td></tr>
   <tr><td><code>CoursePrerequisite</code> &rarr; <code>course_prerequisite</code></td><td>id &rarr; id (PK) · course &rarr; course_id (FK) · prerequisite: Course &rarr; prerequisite (FK) · description &rarr; description (VARCHAR(255)) · UNIQUE (course_id, prerequisite)</td></tr>
 </table>
-<p class="note">Table 5. Object-relational mapping. Every column not marked NULL is NOT NULL unless stated; all primary keys are <code>INT AUTO_INCREMENT</code>.</p>
+<p class="tcap">Table 5. Object-relational mapping. Every column not marked NULL is NOT NULL unless stated; all primary keys are <code>INT AUTO_INCREMENT</code>.</p>
 
 <h2>5.4 Foreign keys, delete rules and design decisions</h2>
 <table class="grid">
@@ -341,7 +347,7 @@ against the real schema and refuses to start on a mismatch, so the SQL scripts a
   <tr><td>Course 1 &#9670; * CoursePrerequisite (course)</td><td>course_prerequisite.course_id</td><td>CASCADE</td><td>A course's own prerequisite list goes with it</td></tr>
   <tr><td>CoursePrerequisite * &rarr; 1 Course (prerequisite)</td><td>course_prerequisite.prerequisite</td><td>RESTRICT</td><td>A course others depend on cannot be deleted</td></tr>
 </table>
-<p class="note">Table 6. Foreign keys and delete rules. All foreign keys also use ON UPDATE CASCADE.</p>
+<p class="tcap">Table 6. Foreign keys and delete rules. All foreign keys also use ON UPDATE CASCADE.</p>
 <ul>
   <li><b>Third normal form.</b> Schedules and prerequisites are repeating groups, so each has its own table.
   Many-to-many relations become link tables with a UNIQUE pair.</li>
@@ -398,7 +404,7 @@ backend then issues its own short-lived JWT.</p>
   <tr><td>Create a course (<code>POST /api/courses</code>)</td><td>201</td><td>403</td><td>401</td></tr>
   <tr><td>Open the Create Course page</td><td>Shown</td><td>403 page</td><td>Sent to login</td></tr>
 </table>
-<p class="note">Table 7. Role-based access control.</p>
+<p class="tcap">Table 7. Role-based access control.</p>
 <p><b>Why a JWT instead of a server session?</b> The API stays stateless, so any instance can verify a request without
 shared session storage. CSRF protection is unnecessary, because the token travels in a header that another site
 cannot make the browser send. <b>Why is the role in the database?</b> Google knows nothing about departments. Moving
@@ -425,7 +431,7 @@ response bodies are Java records (DTOs), so JPA entities never leave the service
   <tr><td>GET</td><td><code>/api/specialisations</code></td><td>Admin, User</td><td>200</td><td>Specialisation drop-down</td></tr>
   <tr><td>GET</td><td><code>/api/employees/faculty</code></td><td>Admin</td><td>200</td><td>Faculty drop-down</td></tr>
 </table>
-<p class="note">Table 8. REST endpoints.</p>
+<p class="tcap">Table 8. REST endpoints.</p>
 <div class="two">
 <div>
 <h2>Contract: <code>POST /api/courses</code> request</h2>
@@ -479,7 +485,7 @@ response bodies are Java records (DTOs), so JPA entities never leave the service
   <tr><td><code>schedules</code></td><td>array</td><td>Yes</td><td>1&ndash;14 slots: day MONDAY&ndash;SUNDAY, time HH:mm, room and building required; no repeated day + time</td></tr>
   <tr><td><code>prerequisiteIds</code></td><td>int array</td><td>No</td><td>Existing course ids, no repeats</td></tr>
 </table>
-<p class="note">Table 9. Create-course request fields.</p>
+<p class="tcap">Table 9. Create-course request fields.</p>
 </section>
 
 <!-- ============================== 8 EXCEPTIONS ============================== -->
@@ -531,8 +537,8 @@ message under the matching input.</p>
 <p>MySQL constraints are the final safety net, for example when two admins submit the same code at the same moment.</p>
 </div>
 </div>
-<h2>Table 10. Exception to HTTP status mapping in <code>GlobalExceptionHandler</code> (<code>@RestControllerAdvice</code>)</h2>
-<table class="grid">
+<h2 style="margin-top:6pt">Exception to HTTP status mapping</h2>
+<table class="grid tight">
   <tr><th style="width:27%">Situation</th><th style="width:30%">Exception</th><th style="width:8%">Status</th><th>Example message</th></tr>
   <tr><td>A field breaks a rule</td><td><code>MethodArgumentNotValidException</code></td><td>400</td><td>Credits must be at most 10</td></tr>
   <tr><td>Bad JSON or a wrong type</td><td><code>HttpMessageNotReadableException</code></td><td>400</td><td>term: Invalid value 'WINTER'. Allowed: [SPRING, SUMMER, FALL]</td></tr>
@@ -548,6 +554,7 @@ message under the matching input.</p>
   <tr><td>MySQL is down</td><td><code>CannotCreateTransactionException</code>, <code>DataAccessResourceFailureException</code></td><td>503</td><td>The database is currently unavailable. Please try again shortly.</td></tr>
   <tr><td>Anything else (a real bug)</td><td><code>Exception</code></td><td>500</td><td>An unexpected error occurred (details only in the server log)</td></tr>
 </table>
+<p class="tcap">Table 10. Exception to HTTP status mapping in <code>GlobalExceptionHandler</code> (<code>@RestControllerAdvice</code>).</p>
 
 </section>
 
@@ -577,7 +584,7 @@ cover the normal flow and the exception flow for both roles. Real API responses 
   <tr><td><code>CourseApiEdgeCaseTest</code></td><td>31</td><td>26 bad requests, each checked for its exact status and field. Also: input is normalised (lower-case code, seconds on times, room case), empty body &rarr; 400, wrong content type &rarr; 415, bad id &rarr; 400, unknown id &rarr; 404, wrong method &rarr; 405.</td></tr>
   <tr><td><code>GlobalExceptionHandlerTest</code></td><td>3</td><td>DB constraint error &rarr; 409 without leaking the constraint name; DB outage &rarr; 503; a real bug &rarr; generic 500.</td></tr>
 </table>
-<p class="note">Table 11. Automated test suites.</p>
+<p class="tcap">Table 11. Automated test suites.</p>
 <p><b>Manual checks on the running app:</b> 5 simultaneous creates of the same code gave exactly one 201 and four 409s
 with no duplicate rows; a name with accents and an emoji was stored and shown correctly; the full flow was tested
 in Chrome for both roles, including browser errors, server field errors and the 403 page.</p>
@@ -617,7 +624,7 @@ response DTOs, the mapper and the form. A new rule touches only <code>CourseServ
 <pre class="sql">{{CREATE_SQL}}</pre>
 <h2>A.2 alter_tables.sql</h2>
 <pre class="sql">{{ALTER_SQL}}</pre>
-<h2>A.3 insert_data.sql</h2>
+<h2 style="page-break-before:always; margin-top:0">A.3 insert_data.sql</h2>
 <pre class="sql">{{INSERT_SQL}}</pre>
 </section>
 

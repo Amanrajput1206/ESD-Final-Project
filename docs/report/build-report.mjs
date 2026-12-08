@@ -28,7 +28,7 @@ let html = readFileSync(join(here, 'report.html'), 'utf8')
   .replace('{{CREATE_SQL}}', () => sql('create_tables.sql'))
   .replace('{{ALTER_SQL}}', () => sql('alter_tables.sql'))
   .replace('{{INSERT_SQL}}', () => sql('insert_data.sql'));
-html = html.replace(/\{\{(P[0-9A-Z]+)\}\}/g, (_, key) => String(pages[key] ?? '?'));
+html = html.replace(/\{\{([PFT][0-9A-Z]+)\}\}/g, (_, key) => String(pages[key] ?? '?'));
 
 // The HTML is written next to report.html so the relative assets/ paths resolve.
 const built = join(here, '.report-build.html');
