@@ -3,3 +3,12 @@ CLAUDE.md
 plans/
 
 docs/documentation
+# build output / IDE / secrets
+backend/target/
+frontend/node_modules/
+frontend/dist/
+.idea/
+*.iml
+.vscode/
+.env
+*.env

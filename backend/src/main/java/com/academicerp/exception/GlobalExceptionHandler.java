@@ -1,0 +1,122 @@
+package com.academicerp.exception;
+
+import com.academicerp.dto.ApiError;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * Turns every exception into the same JSON shape (ApiError) with the right status code.
+ * Expected errors are 4xx; only a genuinely unexpected bug reaches the final handler (500).
+ */
+@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    /** @Valid failed on the request body: 400 with one message per field. */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest req) {
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        ex.getBindingResult().getFieldErrors()
+                .forEach(fe -> fieldErrors.putIfAbsent(fe.getField(), fe.getDefaultMessage()));
+        ex.getBindingResult().getGlobalErrors()
+                .forEach(ge -> fieldErrors.putIfAbsent(ge.getObjectName(), ge.getDefaultMessage()));
+        return build(HttpStatus.BAD_REQUEST, "Validation failed", req, fieldErrors);
+    }
+
+    /** Malformed JSON, or a value of the wrong type/format (e.g. term "WINTER", time "25:99"). */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest req) {
+        Throwable cause = ex.getCause();
+        if (cause instanceof MismatchedInputException mie && !mie.getPath().isEmpty()) {
+            String field = mie.getPath().stream()
+                    .map(ref -> ref.getFieldName() != null ? ref.getFieldName() : "[" + ref.getIndex() + "]")
+                    .collect(Collectors.joining(".")).replace(".[", "[");
+            String message = "Invalid value";
+            if (mie instanceof InvalidFormatException ife && ife.getTargetType() != null
+                    && ife.getTargetType().isEnum()) {
+                message = "Invalid value '" + ife.getValue() + "'. Allowed: "
+                        + Arrays.toString(ife.getTargetType().getEnumConstants());
+            } else if (mie instanceof InvalidFormatException ife) {
+                message = "Invalid value '" + ife.getValue() + "'";
+            }
+            return build(HttpStatus.BAD_REQUEST, "Request contains an invalid value", req, Map.of(field, message));
+        }
+        return build(HttpStatus.BAD_REQUEST, "Request body is missing or is not valid JSON", req, null);
+    }
+
+    /** Wrong type in the URL, e.g. GET /api/courses/abc. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST,
+                "Parameter '" + ex.getName() + "' has an invalid value '" + ex.getValue() + "'", req, null);
+    }
+
+    @ExceptionHandler(BusinessValidationException.class)
+    public ResponseEntity<ApiError> handleBusiness(BusinessValidationException ex, HttpServletRequest req) {
+        Map<String, String> fieldErrors = ex.getField() == null ? null : Map.of(ex.getField(), ex.getMessage());
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), req, fieldErrors);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), req, null);
+    }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ApiError> handleDuplicate(DuplicateResourceException ex, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), req, Map.of("courseCode", ex.getMessage()));
+    }
+
+    /**
+     * Backstop for DB constraints (UNIQUE / FK / CHECK), e.g. two admins creating the same
+     * code at the same moment so both pass the service check. 409 instead of 500.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest req) {
+        log.warn("Data integrity violation on {}: {}", req.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        return build(HttpStatus.CONFLICT,
+                "The data conflicts with existing records (duplicate or invalid reference)", req, null);
+    }
+
+    /**
+     * Everything else. Spring MVC's own exceptions (404 unknown URL, 405 wrong method,
+     * 415 wrong content type, ...) implement ErrorResponse and keep their status; anything
+     * else is a real bug and is the ONLY way to get a 500.
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiError> handleOther(Exception ex, HttpServletRequest req) {
+        if (ex instanceof ErrorResponse er) {
+            HttpStatusCode status = er.getStatusCode();
+            String detail = er.getBody().getDetail();
+            return build(status, detail != null ? detail : ex.getMessage(), req, null);
+        }
+        log.error("Unexpected error on {} {}", req.getMethod(), req.getRequestURI(), ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", req, null);
+    }
+
+    private ResponseEntity<ApiError> build(HttpStatusCode status, String message, HttpServletRequest req,
+                                           Map<String, String> fieldErrors) {
+        HttpStatus resolved = HttpStatus.resolve(status.value());
+        String reason = resolved != null ? resolved.getReasonPhrase() : String.valueOf(status.value());
+        ApiError body = new ApiError(Instant.now(), status.value(), reason, message, req.getRequestURI(), fieldErrors);
+        return ResponseEntity.status(status).body(body);
+    }
+}
