@@ -101,8 +101,9 @@ CREATE TABLE specialisation_course (
 
 -- ---------------------------------------------------------------------
 -- course_prerequisite : self-referencing many-to-many on courses
--- (course_id <> prerequisite is enforced in the service layer: MySQL does
---  not allow a CHECK on a column used by an FK referential action.)
+-- (course_id <> prerequisite cannot be a CHECK: MySQL does not allow a CHECK
+--  on a column used by an FK referential action, error 3823. Through the API
+--  a new course has no id until it is saved, so it cannot list itself.)
 -- ---------------------------------------------------------------------
 CREATE TABLE course_prerequisite (
     id           INT          NOT NULL AUTO_INCREMENT,

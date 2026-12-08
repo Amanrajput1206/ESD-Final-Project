@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Database Design - Academic ERP, Use Case 2.2 Course Creation (MT2026006)</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  @page wide { size: A4 landscape; margin: 10mm 12mm; }
+  .landscape { page: wide; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 10pt; color: #1f2937; line-height: 1.4; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 4pt; }
+  h2 { font-size: 14pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #2563eb; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; }
+  p { margin: 4pt 0 6pt; }
+  .subtitle { color: #4b5563; font-size: 11pt; margin-bottom: 10pt; }
+  .meta { border-collapse: collapse; margin: 8pt 0 14pt; }
+  .meta td { padding: 2pt 12pt 2pt 0; }
+  .meta td:first-child { font-weight: 600; color: #4b5563; }
+  table.grid { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 8.8pt; page-break-inside: auto; }
+  table.grid th, table.grid td { border: 0.6pt solid #d1d5db; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  table.grid th { background: #eef2ff; font-weight: 600; }
+  table.grid tr { page-break-inside: avoid; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 7.6pt; line-height: 1.32; background: #f8fafc;
+        border: 0.6pt solid #d1d5db; border-radius: 4pt; padding: 6pt 8pt; white-space: pre-wrap; word-break: break-word; margin: 4pt 0 10pt; }
+  .break { page-break-before: always; }
+  .note { font-size: 9pt; color: #374151; }
+  .diagram { width: 100%; }
+  .legend { font-size: 9pt; color: #374151; columns: 2; column-gap: 18pt; margin-top: 4pt; }
+  .legend p { margin: 0 0 3pt; break-inside: avoid; }
+  ul { margin: 2pt 0 8pt 14pt; padding: 0; }
+  li { margin: 1pt 0; }
+</style>
+</head>
+<body>
+
+<h1>Database Design</h1>
+<div class="subtitle">Academic ERP &middot; Use Case 2.2: Course Creation</div>
+<table class="meta">
+  <tr><td>Course</td><td>CSE513B Enterprise Software Development</td></tr>
+  <tr><td>Roll number</td><td>MT2026006</td></tr>
+  <tr><td>Database</td><td>MySQL 9.1, schema <code>academic_erp</code>, InnoDB, utf8mb4</td></tr>
+  <tr><td>ORM</td><td>Spring Data JPA / Hibernate 6 (Spring Boot 3.5.7, Java 17)</td></tr>
+  <tr><td>Date</td><td>{{DATE}}</td></tr>
+</table>
+
+<h2>1. Overview</h2>
+<p>Use case 2.2 lets an employee of the Admin department sign in and create a course with its credits, capacity,
+weekly schedule, specialisation (drop-down) and prerequisites (chosen from existing courses). The design has
+<b>seven tables</b>. Four of them are needed directly by course creation (<code>courses</code>,
+<code>course_schedule</code>, <code>specialisation_course</code>, <code>course_prerequisite</code>). Three supply
+reference data (<code>departments</code>, <code>employees</code>, <code>specialisation</code>).</p>
+
+<table class="grid">
+  <tr><th style="width:22%">Table</th><th style="width:22%">Java class</th><th>Purpose in use case 2.2</th></tr>
+  <tr><td><code>departments</code></td><td><code>Department</code></td><td>Decides the role. An employee in the department named <i>Admin</i> may create courses.</td></tr>
+  <tr><td><code>employees</code></td><td><code>Employee</code></td><td>Matched by Google email at login (Admin role check). Also the source of the optional faculty drop-down.</td></tr>
+  <tr><td><code>specialisation</code></td><td><code>Specialisation</code></td><td>Source of the specialisation drop-down.</td></tr>
+  <tr><td><code>courses</code></td><td><code>Course</code></td><td>One row per course: code, name, year, term, credits, capacity, faculty.</td></tr>
+  <tr><td><code>course_schedule</code></td><td><code>CourseSchedule</code></td><td>The weekly slots of a course (day, time, room, building).</td></tr>
+  <tr><td><code>specialisation_course</code></td><td><code>SpecialisationCourse</code></td><td>Link table: which specialisation a course belongs to (many-to-many).</td></tr>
+  <tr><td><code>course_prerequisite</code></td><td><code>CoursePrerequisite</code></td><td>Link table on <code>courses</code> itself: course X requires course Y (self-referencing many-to-many).</td></tr>
+</table>
+
+<p><b>How the scripts are organised.</b> The three SQL files are run in order. They are reproduced in full in section 5.</p>
+<ol>
+  <li><code>db/create_tables.sql</code> creates the schema and the 7 tables, with primary keys, NOT NULL, UNIQUE and CHECK constraints.</li>
+  <li><code>db/alter_tables.sql</code> adds all 7 foreign keys and their ON DELETE rules, plus 2 indexes.</li>
+  <li><code>db/insert_data.sql</code> loads the seed data: 4 departments, 4 employees, 5 specialisations, and 5 courses with their schedules, specialisation links and prerequisites.</li>
+</ol>
+<p class="note">Foreign keys live in a separate ALTER script. Tables can then be created in any order without
+dependency errors, and every relationship and delete rule can be reviewed in one place.</p>
+
+<!-- ============================ CLASS DIAGRAM ============================ -->
+<section class="landscape break">
+<h2 style="margin-top:0">2. Class diagram (JPA entities)</h2>
+<svg class="diagram" viewBox="0 0 1040 540" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10" fill="none" stroke="#374151" stroke-width="1.3"/>
+    </marker>
+  </defs>
+  <g fill="#ffffff" stroke="#374151" stroke-width="1.3">
+    <rect x="20" y="20" width="240" height="114"/>
+    <rect x="20" y="180" width="240" height="168"/>
+    <rect x="20" y="410" width="240" height="110"/>
+    <rect x="320" y="20" width="340" height="258" fill="#eef2ff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="360" y="330" width="260" height="96"/>
+    <rect x="740" y="20" width="280" height="150"/>
+    <rect x="740" y="190" width="280" height="114"/>
+    <rect x="740" y="340" width="280" height="150"/>
+  </g>
+  <g stroke="#374151" stroke-width="1">
+    <line x1="20" x2="260" y1="50" y2="50"/>
+    <line x1="20" x2="260" y1="210" y2="210"/>
+    <line x1="20" x2="260" y1="456" y2="456"/>
+    <line x1="320" x2="660" y1="50" y2="50" stroke="#2563eb"/>
+    <line x1="360" x2="620" y1="360" y2="360"/>
+    <line x1="740" x2="1020" y1="50" y2="50"/>
+    <line x1="740" x2="1020" y1="220" y2="220"/>
+    <line x1="740" x2="1020" y1="370" y2="370"/>
+  </g>
+  <g font-weight="700" font-size="14" text-anchor="middle" fill="#111827">
+    <text x="140" y="40">Department</text>
+    <text x="140" y="200">Employee</text>
+    <text x="140" y="446">Term</text>
+    <text x="490" y="40">Course</text>
+    <text x="490" y="350">SpecialisationCourse</text>
+    <text x="880" y="40">CourseSchedule</text>
+    <text x="880" y="210">CoursePrerequisite</text>
+    <text x="880" y="360">Specialisation</text>
+  </g>
+  <text x="140" y="428" text-anchor="middle" font-size="11.5" fill="#4b5563">&#171;enumeration&#187;</text>
+  <g fill="#1f2937">
+    <text x="30" y="68">- departmentId: Integer</text>
+    <text x="30" y="86">- name: String</text>
+    <text x="30" y="104">- capacity: Integer</text>
+    <text x="30" y="122" text-decoration="underline">+ ADMIN: String = "Admin"</text>
+
+    <text x="30" y="228">- employeeId: Integer</text>
+    <text x="30" y="246">- firstName: String</text>
+    <text x="30" y="264">- lastName: String</text>
+    <text x="30" y="282">- email: String</text>
+    <text x="30" y="300">- title: String</text>
+    <text x="30" y="318">- photographPath: String</text>
+    <text x="30" y="336">- department: Department</text>
+
+    <text x="30" y="474">SPRING</text>
+    <text x="30" y="492">SUMMER</text>
+    <text x="30" y="510">FALL</text>
+
+    <text x="330" y="68">- courseId: Integer</text>
+    <text x="330" y="86">- courseCode: String</text>
+    <text x="330" y="104">- name: String</text>
+    <text x="330" y="122">- description: String</text>
+    <text x="330" y="140">- year: Integer</text>
+    <text x="330" y="158">- term: Term</text>
+    <text x="330" y="176">- credits: Integer</text>
+    <text x="330" y="194">- capacity: Integer</text>
+    <text x="330" y="212">- faculty: Employee</text>
+    <text x="330" y="230">- schedules: List&lt;CourseSchedule&gt;</text>
+    <text x="330" y="248">- specialisationCourses: List&lt;SpecialisationCourse&gt;</text>
+    <text x="330" y="266">- prerequisites: List&lt;CoursePrerequisite&gt;</text>
+
+    <text x="370" y="378">- id: Integer</text>
+    <text x="370" y="396">- specialisation: Specialisation</text>
+    <text x="370" y="414">- course: Course</text>
+
+    <text x="750" y="68">- id: Integer</text>
+    <text x="750" y="86">- course: Course</text>
+    <text x="750" y="104">- day: DayOfWeek</text>
+    <text x="750" y="122">- time: LocalTime</text>
+    <text x="750" y="140">- room: String</text>
+    <text x="750" y="158">- building: String</text>
+
+    <text x="750" y="238">- id: Integer</text>
+    <text x="750" y="256">- course: Course</text>
+    <text x="750" y="274">- prerequisite: Course</text>
+    <text x="750" y="292">- description: String</text>
+
+    <text x="750" y="388">- specialisationId: Integer</text>
+    <text x="750" y="406">- code: String</text>
+    <text x="750" y="424">- name: String</text>
+    <text x="750" y="442">- description: String</text>
+    <text x="750" y="460">- year: Integer</text>
+    <text x="750" y="478">- creditsRequired: Integer</text>
+  </g>
+
+  <!-- associations -->
+  <g stroke="#374151" stroke-width="1.3" fill="none">
+    <!-- Employee * -> 1 Department -->
+    <path d="M140 180V134"/>
+    <!-- Course * -> 0..1 Employee (faculty) -->
+    <path d="M320 240H260"/>
+    <!-- Course 1 <>-- * CourseSchedule -->
+    <path d="M680 60H740"/>
+    <!-- Course 1 <>-- * CoursePrerequisite (course) -->
+    <path d="M680 214H740"/>
+    <!-- CoursePrerequisite * -> 1 Course (prerequisite) -->
+    <path d="M660 262H740"/>
+    <!-- Course 1 <>-- * SpecialisationCourse -->
+    <path d="M490 298V330"/>
+    <!-- SpecialisationCourse * -> 1 Specialisation -->
+    <path d="M620 380H740"/>
+    <!-- Course uses Term -->
+    <path d="M320 262H290V465H260" stroke-dasharray="5 4" marker-end="url(#open)"/>
+  </g>
+  <!-- composition diamonds (filled = Course owns the part: cascade ALL + orphanRemoval) -->
+  <g fill="#374151">
+    <polygon points="660,60 670,54 680,60 670,66"/>
+    <polygon points="660,214 670,208 680,214 670,220"/>
+    <polygon points="490,278 496,288 490,298 484,288"/>
+  </g>
+  <!-- multiplicities and role names -->
+  <g font-size="12.5" fill="#111827">
+    <text x="148" y="174">*</text>
+    <text x="148" y="150">1</text>
+    <text x="314" y="232" text-anchor="end">*</text>
+    <text x="264" y="232">0..1</text>
+    <text x="290" y="256" text-anchor="middle" font-style="italic" fill="#4b5563" font-size="11.5">faculty</text>
+    <text x="686" y="52">1</text>
+    <text x="734" y="52" text-anchor="end">*</text>
+    <text x="686" y="206">1</text>
+    <text x="734" y="206" text-anchor="end">*</text>
+    <text x="700" y="229" text-anchor="middle" font-style="italic" fill="#4b5563" font-size="11.5">course</text>
+    <text x="668" y="254">1</text>
+    <text x="734" y="254" text-anchor="end">*</text>
+    <text x="700" y="277" text-anchor="middle" font-style="italic" fill="#4b5563" font-size="11.5">prerequisite</text>
+    <text x="498" y="294">1</text>
+    <text x="498" y="326">*</text>
+    <text x="628" y="372">*</text>
+    <text x="734" y="372" text-anchor="end">1</text>
+    <text x="296" y="372" font-size="11.5" fill="#4b5563">&#171;use&#187;</text>
+  </g>
+</svg>
+<div class="legend">
+  <p><b>Course is the aggregate root</b> (highlighted). The filled diamonds are composition: a course owns its schedule
+  slots, specialisation links and prerequisite links (<code>cascade = ALL, orphanRemoval = true</code>). Saving one
+  <code>Course</code> writes all four tables in a single transaction.</p>
+  <p><b>Self-association.</b> <code>CoursePrerequisite</code> refers to <code>Course</code> twice: <i>course</i> (the
+  owner) and <i>prerequisite</i> (the required course). This resolves the many-to-many "course requires course".</p>
+  <p><b>Plain associations</b> (no diamond) are <code>@ManyToOne</code> references to independent objects. A course's
+  faculty is optional (0..1). An employee belongs to exactly one department.</p>
+  <p><b>Types.</b> <code>Term</code> is a project enum. <code>DayOfWeek</code> and <code>LocalTime</code> are
+  <code>java.time</code> types. All ids are <code>Integer</code>, matching the INT columns. Getters, setters and the
+  helper methods (<code>addSchedule</code>, <code>addSpecialisation</code>, <code>addPrerequisite</code>) are omitted.</p>
+</div>
+</section>
+
+<!-- ============================ OR MAPPING ============================ -->
+<section class="break">
+<h2 style="margin-top:0">3. Object-relational mapping</h2>
+<p>Each JPA entity maps to one table. Hibernate runs with <code>spring.jpa.hibernate.ddl-auto=validate</code>: at
+startup it checks every entity against the real schema and refuses to start on a mismatch. It never creates or
+alters tables, so the SQL scripts are the single source of truth.</p>
+
+<h3>3.1 Mapping rules used</h3>
+<table class="grid">
+  <tr><th style="width:30%">Object concept</th><th style="width:30%">Relational result</th><th>JPA annotation</th></tr>
+  <tr><td>Class</td><td>Table</td><td><code>@Entity @Table(name = "...")</code></td></tr>
+  <tr><td>Identity field</td><td>Surrogate primary key, <code>INT AUTO_INCREMENT</code></td><td><code>@Id @GeneratedValue(strategy = IDENTITY)</code></td></tr>
+  <tr><td>Simple attribute</td><td>Column (camelCase to snake_case)</td><td><code>@Column(name, nullable, length, unique)</code></td></tr>
+  <tr><td>Enum attribute</td><td><code>VARCHAR(10)</code> + CHECK on allowed values</td><td><code>@Enumerated(STRING) @JdbcTypeCode(SqlTypes.VARCHAR)</code></td></tr>
+  <tr><td>Many-to-one reference</td><td>Foreign key column in the "many" table</td><td><code>@ManyToOne(fetch = LAZY) @JoinColumn(name)</code></td></tr>
+  <tr><td>One-to-many collection</td><td>No column; the FK lives in the child table</td><td><code>@OneToMany(mappedBy, cascade = ALL, orphanRemoval = true)</code></td></tr>
+  <tr><td>Many-to-many</td><td>Link table with two FKs and a UNIQUE pair</td><td>Link entity with two <code>@ManyToOne</code></td></tr>
+</table>
+
+<h3>3.2 Field-to-column mapping</h3>
+<table class="grid">
+  <tr><th style="width:17%">Class.field</th><th style="width:14%">Java type</th><th style="width:20%">Table.column</th><th style="width:17%">SQL type</th><th>Constraints</th></tr>
+  <tr><td colspan="5"><b>Department &rarr; departments</b></td></tr>
+  <tr><td>departmentId</td><td>Integer</td><td>department_id</td><td>INT AUTO_INCREMENT</td><td>PK</td></tr>
+  <tr><td>name</td><td>String</td><td>name</td><td>VARCHAR(100)</td><td>NOT NULL, UNIQUE</td></tr>
+  <tr><td>capacity</td><td>Integer</td><td>capacity</td><td>INT</td><td>NULL allowed, CHECK &ge; 0</td></tr>
+
+  <tr><td colspan="5"><b>Employee &rarr; employees</b></td></tr>
+  <tr><td>employeeId</td><td>Integer</td><td>employee_id</td><td>INT AUTO_INCREMENT</td><td>PK</td></tr>
+  <tr><td>firstName</td><td>String</td><td>first_name</td><td>VARCHAR(50)</td><td>NOT NULL</td></tr>
+  <tr><td>lastName</td><td>String</td><td>last_name</td><td>VARCHAR(50)</td><td>NULL allowed</td></tr>
+  <tr><td>email</td><td>String</td><td>email</td><td>VARCHAR(255)</td><td>NOT NULL, UNIQUE (login identity)</td></tr>
+  <tr><td>title</td><td>String</td><td>title</td><td>VARCHAR(100)</td><td>NULL allowed</td></tr>
+  <tr><td>photographPath</td><td>String</td><td>photograph_path</td><td>VARCHAR(255)</td><td>NULL allowed</td></tr>
+  <tr><td>department</td><td>Department</td><td>department</td><td>INT</td><td>NOT NULL, FK &rarr; departments, ON DELETE RESTRICT</td></tr>
+
+  <tr><td colspan="5"><b>Specialisation &rarr; specialisation</b></td></tr>
+  <tr><td>specialisationId</td><td>Integer</td><td>specialisation_id</td><td>INT AUTO_INCREMENT</td><td>PK</td></tr>
+  <tr><td>code</td><td>String</td><td>code</td><td>VARCHAR(20)</td><td>NOT NULL, UNIQUE</td></tr>
+  <tr><td>name</td><td>String</td><td>name</td><td>VARCHAR(100)</td><td>NOT NULL</td></tr>
+  <tr><td>description</td><td>String</td><td>description</td><td>VARCHAR(500)</td><td>NULL allowed</td></tr>
+  <tr><td>year</td><td>Integer</td><td>year</td><td>INT</td><td>NULL allowed</td></tr>
+  <tr><td>creditsRequired</td><td>Integer</td><td>credits_required</td><td>INT</td><td>NULL allowed, CHECK &gt; 0</td></tr>
+
+  <tr><td colspan="5"><b>Course &rarr; courses</b></td></tr>
+  <tr><td>courseId</td><td>Integer</td><td>course_id</td><td>INT AUTO_INCREMENT</td><td>PK</td></tr>
+  <tr><td>courseCode</td><td>String</td><td>course_code</td><td>VARCHAR(20)</td><td>NOT NULL, UNIQUE</td></tr>
+  <tr><td>name</td><td>String</td><td>name</td><td>VARCHAR(100)</td><td>NOT NULL</td></tr>
+  <tr><td>description</td><td>String</td><td>description</td><td>VARCHAR(500)</td><td>NULL allowed</td></tr>
+  <tr><td>year</td><td>Integer</td><td>year</td><td>INT</td><td>NOT NULL, CHECK 2000&ndash;2100</td></tr>
+  <tr><td>term</td><td>Term (enum)</td><td>term</td><td>VARCHAR(10)</td><td>NOT NULL, CHECK IN ('SPRING','SUMMER','FALL')</td></tr>
+  <tr><td>credits</td><td>Integer</td><td>credits</td><td>INT</td><td>NOT NULL, CHECK 1&ndash;10</td></tr>
+  <tr><td>capacity</td><td>Integer</td><td>capacity</td><td>INT</td><td>NOT NULL, CHECK 1&ndash;1000</td></tr>
+  <tr><td>faculty</td><td>Employee</td><td>faculty</td><td>INT</td><td>NULL allowed, FK &rarr; employees, ON DELETE SET NULL</td></tr>
+  <tr><td>schedules</td><td>List&lt;CourseSchedule&gt;</td><td colspan="3">No column; mapped by <code>course_schedule.course_id</code></td></tr>
+  <tr><td>specialisationCourses</td><td>List&lt;SpecialisationCourse&gt;</td><td colspan="3">No column; mapped by <code>specialisation_course.course_id</code></td></tr>
+  <tr><td>prerequisites</td><td>List&lt;CoursePrerequisite&gt;</td><td colspan="3">No column; mapped by <code>course_prerequisite.course_id</code></td></tr>
+
+  <tr><td colspan="5"><b>CourseSchedule &rarr; course_schedule</b></td></tr>
+  <tr><td>id</td><td>Integer</td><td>id</td><td>INT AUTO_INCREMENT</td><td>PK</td></tr>
+  <tr><td>course</td><td>Course</td><td>course_id</td><td>INT</td><td>NOT NULL, FK &rarr; courses, ON DELETE CASCADE</td></tr>
+  <tr><td>day</td><td>DayOfWeek (enum)</td><td>day</td><td>VARCHAR(10)</td><td>NOT NULL, CHECK MONDAY&ndash;SUNDAY</td></tr>
+  <tr><td>time</td><td>LocalTime</td><td>time</td><td>TIME</td><td>NOT NULL</td></tr>
+  <tr><td>room</td><td>String</td><td>room</td><td>VARCHAR(20)</td><td>NOT NULL</td></tr>
+  <tr><td>building</td><td>String</td><td>building</td><td>VARCHAR(50)</td><td>NOT NULL</td></tr>
+  <tr><td colspan="5" class="note">Table constraint: UNIQUE (course_id, day, time). A course cannot have two slots at the same day and time.</td></tr>
+
+  <tr><td colspan="5"><b>SpecialisationCourse &rarr; specialisation_course</b></td></tr>
+  <tr><td>id</td><td>Integer</td><td>id</td><td>INT AUTO_INCREMENT</td><td>PK</td></tr>
+  <tr><td>specialisation</td><td>Specialisation</td><td>specialisation_id</td><td>INT</td><td>NOT NULL, FK &rarr; specialisation, ON DELETE CASCADE</td></tr>
+  <tr><td>course</td><td>Course</td><td>course_id</td><td>INT</td><td>NOT NULL, FK &rarr; courses, ON DELETE CASCADE</td></tr>
+  <tr><td colspan="5" class="note">Table constraint: UNIQUE (specialisation_id, course_id).</td></tr>
+
+  <tr><td colspan="5"><b>CoursePrerequisite &rarr; course_prerequisite</b></td></tr>
+  <tr><td>id</td><td>Integer</td><td>id</td><td>INT AUTO_INCREMENT</td><td>PK</td></tr>
+  <tr><td>course</td><td>Course</td><td>course_id</td><td>INT</td><td>NOT NULL, FK &rarr; courses, ON DELETE CASCADE</td></tr>
+  <tr><td>prerequisite</td><td>Course</td><td>prerequisite</td><td>INT</td><td>NOT NULL, FK &rarr; courses, ON DELETE RESTRICT</td></tr>
+  <tr><td>description</td><td>String</td><td>description</td><td>VARCHAR(255)</td><td>NULL allowed</td></tr>
+  <tr><td colspan="5" class="note">Table constraint: UNIQUE (course_id, prerequisite). The same prerequisite cannot be listed twice.</td></tr>
+</table>
+
+<h3>3.3 Relationship mapping and delete rules</h3>
+<table class="grid">
+  <tr><th style="width:27%">Relationship (UML)</th><th style="width:25%">Foreign key</th><th style="width:12%">On delete</th><th>Reason</th></tr>
+  <tr><td>Employee * &rarr; 1 Department</td><td>employees.department</td><td>RESTRICT</td><td>A department that still has employees cannot be deleted.</td></tr>
+  <tr><td>Course * &rarr; 0..1 Employee (faculty)</td><td>courses.faculty</td><td>SET NULL</td><td>If a teacher leaves, the course stays without a faculty member.</td></tr>
+  <tr><td>Course 1 &#9670; * CourseSchedule</td><td>course_schedule.course_id</td><td>CASCADE</td><td>Slots have no meaning without their course (composition).</td></tr>
+  <tr><td>Course 1 &#9670; * SpecialisationCourse</td><td>specialisation_course.course_id</td><td>CASCADE</td><td>A link row goes with its course.</td></tr>
+  <tr><td>SpecialisationCourse * &rarr; 1 Specialisation</td><td>specialisation_course.specialisation_id</td><td>CASCADE</td><td>A link row goes with its specialisation.</td></tr>
+  <tr><td>Course 1 &#9670; * CoursePrerequisite (course)</td><td>course_prerequisite.course_id</td><td>CASCADE</td><td>Deleting a course removes its own prerequisite list.</td></tr>
+  <tr><td>CoursePrerequisite * &rarr; 1 Course (prerequisite)</td><td>course_prerequisite.prerequisite</td><td>RESTRICT</td><td>A course that other courses depend on cannot be deleted.</td></tr>
+</table>
+<p class="note">All FKs also use <code>ON UPDATE CASCADE</code>. Extra indexes <code>idx_specialisation_course_course</code>
+and <code>idx_course_prerequisite_prereq</code> support lookups by the second column of each link table. The first
+column is already indexed by the UNIQUE key.</p>
+
+<h3>3.4 Design notes</h3>
+<ul>
+  <li><b>Normalisation (3NF).</b> Schedules and prerequisites are repeating groups, so each gets its own table rather
+  than a list stored in one column. Every non-key column depends only on its table's key.</li>
+  <li><b>Surrogate keys.</b> Every table has an <code>INT AUTO_INCREMENT</code> id. Natural keys (course code,
+  specialisation code, email) are enforced with UNIQUE constraints, so they can change without breaking foreign keys.</li>
+  <li><b>Defence in depth.</b> The service layer validates every rule first and returns readable 400/409 errors. The
+  database CHECK, UNIQUE and FK constraints repeat those rules, so data stays valid even under concurrent requests
+  or direct SQL. For example, two admins creating the same code at the same moment hit <code>uq_courses_code</code>.</li>
+  <li><b>Enums as VARCHAR + CHECK</b> instead of MySQL <code>ENUM</code>. Adding a value does not rebuild the table,
+  and the column stays portable. JPA stores the enum name (<code>EnumType.STRING</code>), never the ordinal.</li>
+  <li><b>A rule MySQL cannot express:</b> "a course is not its own prerequisite". A CHECK comparing
+  <code>course_id</code> and <code>prerequisite</code> is rejected because both columns take part in foreign keys
+  with referential actions (MySQL error 3823). Through the API it cannot happen anyway: a new course has no id until
+  it is saved, so it cannot be selected as its own prerequisite.</li>
+  <li><b>Role from data.</b> The Admin role is not stored as a flag. It is derived from
+  <code>employees.department</code> &rarr; <code>departments.name = 'Admin'</code>, matching the use case's
+  "employee of admin department".</li>
+</ul>
+</section>
+
+<!-- ============================ SCRIPTS ============================ -->
+<section class="break">
+<h2 style="margin-top:0">4. Constraint summary</h2>
+<table class="grid">
+  <tr><th style="width:24%">Table</th><th style="width:16%">Primary key</th><th style="width:28%">Unique</th><th>Check</th></tr>
+  <tr><td>departments</td><td>department_id</td><td>name</td><td>capacity &ge; 0 or NULL</td></tr>
+  <tr><td>employees</td><td>employee_id</td><td>email</td><td>&ndash;</td></tr>
+  <tr><td>specialisation</td><td>specialisation_id</td><td>code</td><td>credits_required &gt; 0 or NULL</td></tr>
+  <tr><td>courses</td><td>course_id</td><td>course_code</td><td>credits 1&ndash;10, capacity 1&ndash;1000, year 2000&ndash;2100, term in SPRING/SUMMER/FALL</td></tr>
+  <tr><td>course_schedule</td><td>id</td><td>(course_id, day, time)</td><td>day in MONDAY&ndash;SUNDAY</td></tr>
+  <tr><td>specialisation_course</td><td>id</td><td>(specialisation_id, course_id)</td><td>&ndash;</td></tr>
+  <tr><td>course_prerequisite</td><td>id</td><td>(course_id, prerequisite)</td><td>&ndash;</td></tr>
+</table>
+
+<h2>5. SQL scripts</h2>
+<h3>5.1 create_tables.sql</h3>
+<pre>{{CREATE_SQL}}</pre>
+</section>
+
+<section class="break">
+<h3 style="margin-top:0">5.2 alter_tables.sql</h3>
+<pre>{{ALTER_SQL}}</pre>
+
+<h3>5.3 insert_data.sql</h3>
+<pre>{{INSERT_SQL}}</pre>
+</section>
+
+</body>
+</html>
