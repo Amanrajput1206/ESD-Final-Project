@@ -24,6 +24,7 @@ frontend/               React single-page app
   src/api/client.js     the only place that talks to the API
   src/pages/            Login, OAuth callback, Course list, Create course, 403, 404
 docs/db-design/         Database design PDF (class diagram, OR mapping, scripts) and its source
+docs/report/            Final project report PDF and its source (node docs/report/build-report.mjs)
 ```
 
 ## Running locally

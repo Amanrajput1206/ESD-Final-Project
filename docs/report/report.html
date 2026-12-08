@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project Report - Academic ERP, Use Case 2.2 Course Creation (MT2026006)</title>
+<style>
+  @page {
+    size: A4; margin: 16mm 15mm 16mm 15mm;
+    @top-right { content: "Academic ERP · Course Creation · MT2026006"; font: 8pt "Segoe UI", Arial, sans-serif; color: #6b7280; }
+    @bottom-center { content: "Page " counter(page) " of " counter(pages); font: 8pt "Segoe UI", Arial, sans-serif; color: #6b7280; }
+  }
+  @page cover { margin: 0; @top-right { content: none; } @bottom-center { content: none; } }
+  @page wide { size: A4 landscape; margin: 12mm 14mm; }
+  .cover { page: cover; }
+  .landscape { page: wide; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 9.6pt; color: #1f2937; line-height: 1.38; margin: 0; }
+  h1 { font-size: 16pt; margin: 0 0 6pt; padding-bottom: 3pt; border-bottom: 1.6pt solid #1d4ed8; color: #0f172a; }
+  h2 { font-size: 11.5pt; margin: 10pt 0 4pt; color: #0f172a; }
+  p { margin: 3pt 0 5pt; }
+  ul, ol { margin: 2pt 0 6pt 15pt; padding: 0; }
+  li { margin: 1pt 0; }
+  .chapter { page-break-before: always; }
+  .keep { page-break-inside: avoid; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; }
+  table.grid { width: 100%; border-collapse: collapse; margin: 3pt 0 8pt; font-size: 8.4pt; }
+  table.grid th, table.grid td { border: 0.6pt solid #d1d5db; padding: 2.4pt 4.5pt; text-align: left; vertical-align: top; }
+  table.grid th { background: #e0e7ff; font-weight: 600; }
+  table.grid tr { page-break-inside: avoid; }
+  table.grid code { font-size: 7.9pt; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 7.6pt; line-height: 1.3; background: #f8fafc;
+        border: 0.6pt solid #d1d5db; border-radius: 3pt; padding: 5pt 7pt; white-space: pre-wrap; margin: 3pt 0 8pt; }
+  pre.json { font-size: 7pt; line-height: 1.22; }
+  .sqlcols { columns: 2; column-gap: 8pt; }
+  .sqlcols pre { margin-top: 0; }
+  pre.sql { font-size: 6.7pt; line-height: 1.22; }
+  figure { margin: 6pt 0 8pt; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; border: 0.6pt solid #d1d5db; }
+  figcaption { font-size: 8.4pt; color: #4b5563; margin-top: 3pt; }
+  .note { font-size: 8.6pt; color: #374151; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 10pt; }
+  .shot { margin: 0; page-break-inside: avoid; }
+  .shot .crop { height: 47mm; overflow: hidden; border: 0.6pt solid #cbd5e1; }
+  .shot img { width: 100%; display: block; border: 0; }
+  .shot figcaption { text-align: left; }
+
+  /* cover */
+  .cover { height: 297mm; display: flex; flex-direction: column; justify-content: space-between; padding: 30mm 22mm 24mm;
+           background: linear-gradient(180deg, #0f172a 0 82mm, #ffffff 82mm); }
+  .cover .top { color: #e2e8f0; }
+  .cover .course { font-size: 11pt; letter-spacing: .04em; text-transform: uppercase; color: #93c5fd; }
+  .cover .inst { font-size: 12pt; margin-top: 4pt; color: #e2e8f0; }
+  .cover .title { margin-top: 34mm; }
+  .cover .title .kind { font-size: 12pt; color: #1d4ed8; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+  .cover .title .h { display: block; font-size: 30pt; font-weight: 700; color: #0f172a; line-height: 1.12; margin: 6pt 0 8pt; }
+  .cover .title .sub { font-size: 14pt; color: #334155; }
+  .cover table { border-collapse: collapse; font-size: 11pt; margin-top: 18mm; }
+  .cover td { padding: 4pt 16pt 4pt 0; vertical-align: top; }
+  .cover td:first-child { color: #64748b; font-weight: 600; width: 46mm; }
+  .cover .foot { font-size: 9.5pt; color: #64748b; border-top: 0.8pt solid #cbd5e1; padding-top: 6pt; }
+
+  /* index */
+  .toc { list-style: none; margin: 8pt 0 0; padding: 0; font-size: 10.5pt; }
+  .toc li { display: flex; align-items: baseline; margin: 0; padding: 3.2pt 0; }
+  .toc li.sub { padding-left: 16pt; font-size: 9.6pt; color: #334155; padding-top: 1.6pt; padding-bottom: 1.6pt; }
+  .toc li .t { white-space: nowrap; }
+  .toc li .dots { flex: 1; border-bottom: 1pt dotted #94a3b8; margin: 0 5pt; transform: translateY(-3pt); }
+  .toc li .p { min-width: 14pt; text-align: right; }
+  .toc li.main { font-weight: 600; }
+  .lists { margin-top: 14pt; display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; font-size: 9pt; }
+  .lists h2 { margin-top: 0; }
+  .lists ol { margin-left: 13pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div class="top">
+    <div class="course">CSE513B · Enterprise Software Development</div>
+    <div class="inst">International Institute of Information Technology Bangalore</div>
+  </div>
+  <div class="title">
+    <div class="kind">Mini Project Report</div>
+    <div class="h">Academic ERP: Course Creation</div>
+    <div class="sub">Use Case 2.2 &middot; React, Spring Boot, MySQL and Google OAuth 2.0</div>
+    <table>
+      <tr><td>Submitted by</td><td>Aman Rajput</td></tr>
+      <tr><td>Roll number</td><td>MT2026006</td></tr>
+      <tr><td>Use case</td><td>2.2 Course Creation (individual project)</td></tr>
+      <tr><td>Repository</td><td>github.com/Amanrajput1206/ESD-Final-Project</td></tr>
+      <tr><td>Date</td><td>{{DATE}}</td></tr>
+    </table>
+  </div>
+  <div class="foot">Deliverables covered: working software (React + Spring Boot + Google OAuth with Admin and Normal User roles),
+  database design (ER and class diagrams, object-relational mapping, SQL scripts) and the material for the demo and viva.</div>
+</section>
+
+<!-- ============================== INDEX ============================== -->
+<section class="chapter">
+<h1>Index</h1>
+<ul class="toc">
+  <li class="main"><span class="t">1. Introduction and Problem Statement</span><span class="dots"></span><span class="p">{{P1}}</span></li>
+  <li class="main"><span class="t">2. Technologies Used</span><span class="dots"></span><span class="p">{{P2}}</span></li>
+  <li class="main"><span class="t">3. System Architecture and Modules</span><span class="dots"></span><span class="p">{{P3}}</span></li>
+  <li class="main"><span class="t">4. Features Implemented</span><span class="dots"></span><span class="p">{{P4}}</span></li>
+  <li class="main"><span class="t">5. Database Design</span><span class="dots"></span><span class="p">{{P5}}</span></li>
+  <li class="sub"><span class="t">5.1 ER diagram and tables</span><span class="dots"></span><span class="p">{{P5}}</span></li>
+  <li class="sub"><span class="t">5.2 Class diagram (conceptual design)</span><span class="dots"></span><span class="p">{{P52}}</span></li>
+  <li class="sub"><span class="t">5.3 Object-relational mapping (logical design)</span><span class="dots"></span><span class="p">{{P53}}</span></li>
+  <li class="sub"><span class="t">5.4 Foreign keys, delete rules and design decisions</span><span class="dots"></span><span class="p">{{P54}}</span></li>
+  <li class="sub"><span class="t">5.5 Database scripts</span><span class="dots"></span><span class="p">{{P55}}</span></li>
+  <li class="main"><span class="t">6. OAuth Login Flow and Access Control</span><span class="dots"></span><span class="p">{{P6}}</span></li>
+  <li class="main"><span class="t">7. API Abstraction and API Contracts</span><span class="dots"></span><span class="p">{{P7}}</span></li>
+  <li class="main"><span class="t">8. Exception Handling</span><span class="dots"></span><span class="p">{{P8}}</span></li>
+  <li class="main"><span class="t">9. Screenshots of the Working Application</span><span class="dots"></span><span class="p">{{P9}}</span></li>
+  <li class="main"><span class="t">10. Testing</span><span class="dots"></span><span class="p">{{P10}}</span></li>
+  <li class="main"><span class="t">11. How to Run and Repository</span><span class="dots"></span><span class="p">{{P10}}</span></li>
+  <li class="main"><span class="t">12. Conclusion</span><span class="dots"></span><span class="p">{{P12}}</span></li>
+  <li class="main"><span class="t">Appendix A. SQL Scripts</span><span class="dots"></span><span class="p">{{PA}}</span></li>
+</ul>
+<div class="lists">
+  <div>
+    <h2>List of figures</h2>
+    <ol>
+      <li>System architecture</li>
+      <li>ER diagram of the 7 tables</li>
+      <li>UML class diagram of the JPA entities</li>
+      <li>OAuth 2.0 / OpenID Connect login sequence</li>
+      <li>Login page</li>
+      <li>Admin: course catalogue</li>
+      <li>Exception flow: browser-side validation</li>
+      <li>Exception flow: duplicate code (409)</li>
+      <li>Normal flow: course created (201)</li>
+      <li>Normal user: read-only catalogue</li>
+      <li>Normal user: 403 Not Authorised</li>
+    </ol>
+  </div>
+  <div>
+    <h2>List of tables</h2>
+    <ol>
+      <li>Technologies used</li>
+      <li>Backend and frontend modules</li>
+      <li>Features by role</li>
+      <li>Tables and their role</li>
+      <li>Object-relational mapping</li>
+      <li>Foreign keys and delete rules</li>
+      <li>Role-based access control</li>
+      <li>REST endpoints</li>
+      <li>Create-course request fields</li>
+      <li>Exception to HTTP status mapping</li>
+      <li>Automated test suites</li>
+    </ol>
+  </div>
+</div>
+</section>
+
+<!-- ============================== 1 + 2 ============================== -->
+<section class="chapter">
+<h1>1. Introduction and Problem Statement</h1>
+<p>An Academic ERP manages the records of a university: departments, employees, courses, specialisations and
+students. This project implements one use case of that ERP, <b>2.2 Course Creation</b>, as a complete web
+application with a React frontend, a Spring Boot REST backend, a MySQL database and Google sign-in.</p>
+<p><b>Problem statement (as allocated):</b> <i>Allow the employee of the admin department to log in. Then ask for
+the course details including credits, capacity, schedule, specialisation (drop-down) and pre-requisites (selection
+from already existing courses).</i></p>
+<p><b>What this requires in practice:</b></p>
+<ul>
+  <li><b>Authentication and roles.</b> Anyone with a Google account can sign in. Only employees of the Admin
+  department may create courses (Admin role). Everyone else may only browse the catalogue (Normal User role).</li>
+  <li><b>A complete course record:</b>
+    <ul>
+      <li>a unique course code</li>
+      <li>name, year and term</li>
+      <li>credits (1 to 10) and capacity (1 to 1000)</li>
+      <li>at least one weekly schedule slot</li>
+      <li>a specialisation chosen from a drop-down</li>
+      <li>prerequisites chosen from courses that already exist</li>
+    </ul></li>
+  <li><b>Robustness.</b> Every invalid input must produce a clear, field-level message and the correct HTTP status.
+  A server error (500) is acceptable only for a genuine bug.</li>
+</ul>
+<p><b>Scope.</b> Only use case 2.2 is implemented. The ERP tables <code>departments</code>, <code>employees</code> and
+<code>specialisation</code> are used only where course creation needs them: role checks, the faculty list and the
+specialisation drop-down.</p>
+
+<h1 style="margin-top:14pt">2. Technologies Used</h1>
+<table class="grid">
+  <tr><th style="width:13%">Layer</th><th style="width:30%">Technology (version)</th><th>Role in the project</th></tr>
+  <tr><td>Frontend</td><td>React 18.3, Vite 6.4</td><td>Single-page app: login, course catalogue, create-course form; Vite dev server on port 5173</td></tr>
+  <tr><td>Frontend</td><td>React Router 6.30, Axios 1.x</td><td>Routing with role-protected routes; one shared HTTP client that adds the JWT and parses errors</td></tr>
+  <tr><td>Backend</td><td>Spring Boot 3.5.7 on Java 17</td><td>REST API on port 8081: Spring Web, Spring Data JPA (Hibernate 6), Bean Validation</td></tr>
+  <tr><td>Security</td><td>Spring Security OAuth2 Client, JJWT 0.12.6</td><td>Google sign-in (OpenID Connect), then the app's own HS256 JWT and role-based access control</td></tr>
+  <tr><td>Database</td><td>MySQL 9.1 (InnoDB, utf8mb4)</td><td>Relational store, schema <code>academic_erp</code>; constraints back up every business rule</td></tr>
+  <tr><td>Build and test</td><td>Maven, JUnit 5, MockMvc, Spring Security Test</td><td>48 automated backend tests against the real database</td></tr>
+  <tr><td>Tooling</td><td>Lombok, Git and GitHub</td><td>Less boilerplate in entities; version control with incremental commits</td></tr>
+</table>
+<p class="note">Table 1. Technologies used.</p>
+</section>
+
+<!-- ============================== 3 ============================== -->
+<section class="chapter">
+<h1>3. System Architecture and Modules</h1>
+<p>The system is a React single-page application that calls a layered Spring Boot REST API. The API stores data in
+MySQL and uses Google only to verify who the user is. Every request passes the security filter before it reaches
+any controller, and business rules live only in the service layer.</p>
+<figure><img src="assets/architecture.png" style="width:82%"><figcaption>Figure 1. System architecture.</figcaption></figure>
+<div class="two">
+<div>
+<h2>Backend (<code>com.academicerp</code>)</h2>
+<table class="grid">
+  <tr><th style="width:26%">Package</th><th>Responsibility</th></tr>
+  <tr><td><code>config</code></td><td><code>SecurityConfig</code>: URL rules, CORS for port 5173, stateless sessions, OAuth2 login, JSON 401/403</td></tr>
+  <tr><td><code>security</code></td><td><code>JwtService</code>, <code>JwtAuthFilter</code>, <code>OAuth2LoginSuccessHandler</code>: issue and verify the JWT, map a Google login to ADMIN or USER</td></tr>
+  <tr><td><code>controller</code></td><td><code>CourseController</code>, <code>LookupController</code>, <code>AuthController</code>: HTTP to service calls, <code>@PreAuthorize</code></td></tr>
+  <tr><td><code>service</code></td><td><code>CourseService</code>, <code>LookupService</code>: business rules in one transaction</td></tr>
+  <tr><td><code>repository</code></td><td>7 Spring Data JPA repositories, e.g. <code>findByEmailWithDepartment</code></td></tr>
+  <tr><td><code>entity</code></td><td>7 JPA entities and the <code>Term</code> enum</td></tr>
+  <tr><td><code>dto</code>, <code>mapper</code></td><td>Request/response records with Bean Validation; <code>CourseMapper</code> converts entities to DTOs</td></tr>
+  <tr><td><code>exception</code></td><td><code>GlobalExceptionHandler</code> and 3 custom exceptions</td></tr>
+</table>
+</div>
+<div>
+<h2>Frontend (<code>frontend/src</code>)</h2>
+<table class="grid">
+  <tr><th style="width:38%">File</th><th>Responsibility</th></tr>
+  <tr><td><code>api/client.js</code></td><td>The single API layer: Axios instance, token storage, error parsing</td></tr>
+  <tr><td><code>auth/AuthContext.jsx</code></td><td>Signed-in user and role for the whole app</td></tr>
+  <tr><td><code>components/ProtectedRoute.jsx</code></td><td>No token: to login. Wrong role: to the 403 page</td></tr>
+  <tr><td><code>components/Navbar.jsx</code></td><td>Links, user name, role badge, log out</td></tr>
+  <tr><td><code>pages/LoginPage.jsx</code></td><td>Sign in with Google</td></tr>
+  <tr><td><code>pages/OAuthCallback.jsx</code></td><td>Reads the JWT from the URL after sign-in</td></tr>
+  <tr><td><code>pages/CourseListPage.jsx</code></td><td>Catalogue with search</td></tr>
+  <tr><td><code>pages/CreateCoursePage.jsx</code></td><td>Create-course form with validation</td></tr>
+  <tr><td><code>pages/NotAuthorizedPage.jsx</code>, <code>NotFoundPage.jsx</code></td><td>403 and 404 pages</td></tr>
+</table>
+</div>
+</div>
+<p class="note">Table 2. Backend and frontend modules.</p>
+</section>
+
+<!-- ============================== 4 ============================== -->
+<section class="chapter">
+<h1>4. Features Implemented</h1>
+<table class="grid">
+  <tr><th style="width:19%">Feature</th><th style="width:9%">Admin</th><th style="width:11%">Normal user</th><th>Details</th></tr>
+  <tr><td>Google sign-in</td><td>Yes</td><td>Yes</td><td>One "Sign in with Google" button. The role comes from the database, not from Google.</td></tr>
+  <tr><td>Course catalogue</td><td>Yes</td><td>Yes</td><td>Every course with code, name, term, credits, capacity, faculty, specialisation, schedule and prerequisites, with a search box.</td></tr>
+  <tr><td>Create course</td><td>Yes</td><td>No</td><td>A normal user sees no Create link; opening the URL directly shows a 403 Not Authorised page, and the API also returns 403.</td></tr>
+  <tr><td>Role badge, log out</td><td>Yes</td><td>Yes</td><td>The navigation bar shows the user's name, an Admin or Normal User badge and a Log out button.</td></tr>
+  <tr><td>Clear errors</td><td>Yes</td><td>Yes</td><td>Each field shows its own message, from browser checks and from server checks. Every server error has one JSON shape.</td></tr>
+</table>
+<p class="note">Table 3. Features by role.</p>
+<h2>Create-course form</h2>
+<ul>
+  <li><b>Course code:</b> 2 to 4 letters and 3 digits, e.g. CS501. Stored in upper case and unique, ignoring case.</li>
+  <li><b>Name</b> (up to 100 characters) and <b>description</b> (up to 500 characters).</li>
+  <li><b>Year</b> (2000 to 2100) and <b>term</b> (Spring, Summer or Fall).</li>
+  <li><b>Credits</b> (1 to 10) and <b>capacity</b> (1 to 1000).</li>
+  <li><b>Faculty</b> (optional): a drop-down of teaching employees. Admin-department staff are excluded.</li>
+  <li><b>Specialisation:</b> a drop-down loaded from the <code>specialisation</code> table.</li>
+  <li><b>Schedule:</b> 1 to 14 weekly slots, each with day, start time, room and building. Rows can be added and
+  removed. Two slots may not share a day and time.</li>
+  <li><b>Prerequisites:</b> a filterable checkbox list of the courses that already exist.</li>
+</ul>
+<p>On success the API returns <b>201 Created</b>. The app returns to the catalogue with a success message and the new
+course highlighted. On failure the form keeps the user's input and shows each error under its field.</p>
+</section>
+
+<!-- ============================== 5 DATABASE ============================== -->
+<section class="chapter">
+<h1>5. Database Design</h1>
+<p>The database <code>academic_erp</code> has <b>7 normalised tables</b>. <code>courses</code> is the hub: creating a
+course writes one row into it and rows into three child tables, all in one transaction.</p>
+<h2>5.1 ER diagram and tables</h2>
+<figure><img src="assets/er-diagram.png" style="width:80%"><figcaption>Figure 2. ER diagram of the 7 tables (arrows run from a foreign key to the primary key it references).</figcaption></figure>
+<table class="grid">
+  <tr><th style="width:21%">Table</th><th style="width:40%">Role in use case 2.2</th><th>Key constraints</th></tr>
+  <tr><td><code>departments</code></td><td>Decides the role: an employee in the department named Admin is an ADMIN</td><td>PK; UNIQUE name; CHECK capacity &ge; 0</td></tr>
+  <tr><td><code>employees</code></td><td>Admin users (matched by Google email) and faculty members</td><td>PK; UNIQUE email; FK department</td></tr>
+  <tr><td><code>specialisation</code></td><td>Source of the specialisation drop-down</td><td>PK; UNIQUE code; CHECK credits_required &gt; 0</td></tr>
+  <tr><td><code>courses</code></td><td>One row per course</td><td>PK; UNIQUE course_code; CHECK credits 1&ndash;10, capacity 1&ndash;1000, year 2000&ndash;2100, term; FK faculty</td></tr>
+  <tr><td><code>course_schedule</code></td><td>Weekly slots of a course</td><td>PK; FK course_id; UNIQUE (course_id, day, time); CHECK day</td></tr>
+  <tr><td><code>specialisation_course</code></td><td>Many-to-many link between course and specialisation</td><td>PK; two FKs; UNIQUE (specialisation_id, course_id)</td></tr>
+  <tr><td><code>course_prerequisite</code></td><td>Self-referencing many-to-many on courses</td><td>PK; two FKs to courses; UNIQUE (course_id, prerequisite)</td></tr>
+</table>
+<p class="note">Table 4. Tables and their role.</p>
+</section>
+
+<section class="landscape chapter">
+<h2 style="margin-top:0; font-size:13pt">5.2 Class diagram (conceptual design)</h2>
+{{CLASS_DIAGRAM}}
+<p class="note" style="text-align:center">Figure 3. UML class diagram of the JPA entities.</p>
+<div class="two note">
+  <p><b>Course is the aggregate root.</b> Filled diamonds are composition: a course owns its schedule slots,
+  specialisation links and prerequisite links (<code>cascade = ALL, orphanRemoval = true</code>). One save of a
+  <code>Course</code> writes all four tables. <b>CoursePrerequisite</b> refers to Course twice, as <i>course</i> and
+  <i>prerequisite</i>, which resolves the many-to-many "course requires course".</p>
+  <p><b>Plain associations</b> are <code>@ManyToOne</code> references to independent objects. A course's faculty is
+  optional (0..1); an employee has exactly one department. <code>Term</code> is a project enum; <code>DayOfWeek</code>
+  and <code>LocalTime</code> come from <code>java.time</code>. Ids are <code>Integer</code> to match the INT columns.
+  Getters, setters and helper methods are omitted.</p>
+</div>
+</section>
+
+<section class="chapter">
+<h2 style="margin-top:0">5.3 Object-relational mapping (logical design)</h2>
+<p>Each entity maps to one table. Hibernate runs with <code>ddl-auto=validate</code>: at startup it checks every entity
+against the real schema and refuses to start on a mismatch, so the SQL scripts are the single source of truth.</p>
+<table class="grid">
+  <tr><th style="width:24%">Object concept</th><th style="width:34%">Relational result</th><th>JPA annotation</th></tr>
+  <tr><td>Class</td><td>Table</td><td><code>@Entity @Table(name = "...")</code></td></tr>
+  <tr><td>Identity field</td><td>Surrogate key <code>INT AUTO_INCREMENT</code></td><td><code>@Id @GeneratedValue(strategy = IDENTITY)</code></td></tr>
+  <tr><td>Simple attribute</td><td>Column, camelCase to snake_case</td><td><code>@Column(name, nullable, length, unique)</code></td></tr>
+  <tr><td>Enum attribute</td><td><code>VARCHAR(10)</code> + CHECK of allowed values</td><td><code>@Enumerated(STRING) @JdbcTypeCode(SqlTypes.VARCHAR)</code></td></tr>
+  <tr><td>Many-to-one reference</td><td>Foreign key column in the "many" table</td><td><code>@ManyToOne(fetch = LAZY) @JoinColumn(name)</code></td></tr>
+  <tr><td>One-to-many collection</td><td>No column; the FK lives in the child table</td><td><code>@OneToMany(mappedBy, cascade = ALL, orphanRemoval = true)</code></td></tr>
+  <tr><td>Many-to-many</td><td>Link table with two FKs and a UNIQUE pair</td><td>Link entity with two <code>@ManyToOne</code></td></tr>
+</table>
+<table class="grid">
+  <tr><th style="width:19%">Class &rarr; table</th><th>Field &rarr; column (SQL type, constraint)</th></tr>
+  <tr><td><code>Department</code> &rarr; <code>departments</code></td><td>departmentId &rarr; department_id (INT, PK) · name &rarr; name (VARCHAR(100), NOT NULL, UNIQUE) · capacity &rarr; capacity (INT, CHECK &ge; 0)</td></tr>
+  <tr><td><code>Employee</code> &rarr; <code>employees</code></td><td>employeeId &rarr; employee_id (PK) · firstName &rarr; first_name (VARCHAR(50), NOT NULL) · lastName &rarr; last_name (VARCHAR(50)) · email &rarr; email (VARCHAR(255), NOT NULL, UNIQUE) · title &rarr; title (VARCHAR(100)) · photographPath &rarr; photograph_path (VARCHAR(255)) · department: Department &rarr; department (INT, NOT NULL, FK)</td></tr>
+  <tr><td><code>Specialisation</code> &rarr; <code>specialisation</code></td><td>specialisationId &rarr; specialisation_id (PK) · code &rarr; code (VARCHAR(20), NOT NULL, UNIQUE) · name &rarr; name (VARCHAR(100), NOT NULL) · description &rarr; description (VARCHAR(500)) · year &rarr; year (INT) · creditsRequired &rarr; credits_required (INT, CHECK &gt; 0)</td></tr>
+  <tr><td><code>Course</code> &rarr; <code>courses</code></td><td>courseId &rarr; course_id (PK) · courseCode &rarr; course_code (VARCHAR(20), NOT NULL, UNIQUE) · name &rarr; name (VARCHAR(100), NOT NULL) · description &rarr; description (VARCHAR(500)) · year &rarr; year (INT, NOT NULL, CHECK 2000&ndash;2100) · term: Term &rarr; term (VARCHAR(10), NOT NULL, CHECK SPRING/SUMMER/FALL) · credits &rarr; credits (INT, CHECK 1&ndash;10) · capacity &rarr; capacity (INT, CHECK 1&ndash;1000) · faculty: Employee &rarr; faculty (INT, NULL, FK) · schedules, specialisationCourses, prerequisites: no column, mapped by <code>course_id</code> in the child tables</td></tr>
+  <tr><td><code>CourseSchedule</code> &rarr; <code>course_schedule</code></td><td>id &rarr; id (PK) · course: Course &rarr; course_id (INT, NOT NULL, FK) · day: DayOfWeek &rarr; day (VARCHAR(10), CHECK MONDAY&ndash;SUNDAY) · time: LocalTime &rarr; time (TIME) · room &rarr; room (VARCHAR(20)) · building &rarr; building (VARCHAR(50)) · UNIQUE (course_id, day, time)</td></tr>
+  <tr><td><code>SpecialisationCourse</code> &rarr; <code>specialisation_course</code></td><td>id &rarr; id (PK) · specialisation &rarr; specialisation_id (FK) · course &rarr; course_id (FK) · UNIQUE (specialisation_id, course_id)</td></tr>
+  <tr><td><code>CoursePrerequisite</code> &rarr; <code>course_prerequisite</code></td><td>id &rarr; id (PK) · course &rarr; course_id (FK) · prerequisite: Course &rarr; prerequisite (FK) · description &rarr; description (VARCHAR(255)) · UNIQUE (course_id, prerequisite)</td></tr>
+</table>
+<p class="note">Table 5. Object-relational mapping. Every column not marked NULL is NOT NULL unless stated; all primary keys are <code>INT AUTO_INCREMENT</code>.</p>
+
+<h2>5.4 Foreign keys, delete rules and design decisions</h2>
+<table class="grid">
+  <tr><th style="width:32%">Relationship (UML)</th><th style="width:28%">Foreign key</th><th style="width:11%">On delete</th><th>Reason</th></tr>
+  <tr><td>Employee * &rarr; 1 Department</td><td>employees.department</td><td>RESTRICT</td><td>A department with staff cannot be deleted</td></tr>
+  <tr><td>Course * &rarr; 0..1 Employee (faculty)</td><td>courses.faculty</td><td>SET NULL</td><td>If a teacher leaves, the course stays</td></tr>
+  <tr><td>Course 1 &#9670; * CourseSchedule</td><td>course_schedule.course_id</td><td>CASCADE</td><td>Slots belong to their course</td></tr>
+  <tr><td>Course 1 &#9670; * SpecialisationCourse</td><td>specialisation_course.course_id</td><td>CASCADE</td><td>A link row goes with its course</td></tr>
+  <tr><td>SpecialisationCourse * &rarr; 1 Specialisation</td><td>specialisation_course.specialisation_id</td><td>CASCADE</td><td>A link row goes with its specialisation</td></tr>
+  <tr><td>Course 1 &#9670; * CoursePrerequisite (course)</td><td>course_prerequisite.course_id</td><td>CASCADE</td><td>A course's own prerequisite list goes with it</td></tr>
+  <tr><td>CoursePrerequisite * &rarr; 1 Course (prerequisite)</td><td>course_prerequisite.prerequisite</td><td>RESTRICT</td><td>A course others depend on cannot be deleted</td></tr>
+</table>
+<p class="note">Table 6. Foreign keys and delete rules. All foreign keys also use ON UPDATE CASCADE.</p>
+<ul>
+  <li><b>Third normal form.</b> Schedules and prerequisites are repeating groups, so each has its own table.
+  Many-to-many relations become link tables with a UNIQUE pair.</li>
+  <li><b>Surrogate keys.</b> Every table has an INT id. Natural keys (course code, specialisation code, email) are
+  UNIQUE constraints, so they can change without breaking foreign keys.</li>
+  <li><b>Defence in depth.</b> The service checks every rule first and returns a readable 400 or 409. The CHECK,
+  UNIQUE and FK constraints repeat the rules, so data stays valid under concurrent requests or direct SQL.</li>
+  <li><b>Enums as VARCHAR + CHECK</b> rather than MySQL ENUM: adding a value needs no table rebuild, and JPA stores
+  the enum name (<code>EnumType.STRING</code>), never the ordinal.</li>
+  <li><b>One rule the database cannot hold.</b> "A course is not its own prerequisite" cannot be a CHECK, because
+  MySQL rejects a CHECK on columns used by FK referential actions (error 3823). Through the API it cannot happen: a
+  new course has no id until it is saved, so it cannot be selected as its own prerequisite.</li>
+  <li><b>Role from data.</b> The Admin role is not a flag. It is derived from <code>employees.department</code>
+  &rarr; <code>departments.name = 'Admin'</code>, exactly as the use case describes.</li>
+</ul>
+
+<h2>5.5 Database scripts</h2>
+<table class="grid">
+  <tr><th style="width:24%">Script</th><th>Contents</th></tr>
+  <tr><td><code>db/create_tables.sql</code></td><td>Creates the database and the 7 tables with primary keys, NOT NULL, UNIQUE and CHECK constraints</td></tr>
+  <tr><td><code>db/alter_tables.sql</code></td><td>Adds all 7 foreign keys with their delete rules, plus 2 indexes for lookups by course</td></tr>
+  <tr><td><code>db/insert_data.sql</code></td><td>Seed data: 4 departments, 4 employees (1 in Admin), 5 specialisations, 5 courses with schedules, specialisation links and 3 prerequisites</td></tr>
+</table>
+<p>Foreign keys are added in a separate script, so tables can be created in any order and every relationship can be
+reviewed in one place. The scripts are reproduced in full in <b>Appendix A</b>.</p>
+</section>
+
+<!-- ============================== 6 OAUTH ============================== -->
+<section class="chapter">
+<h1>6. OAuth Login Flow and Access Control</h1>
+<p>Google only proves <i>who</i> the user is. The application's own database decides <i>what</i> they may do, and the
+backend then issues its own short-lived JWT.</p>
+<div style="display:grid; grid-template-columns: 52% 1fr; gap: 12pt; align-items:start">
+<figure style="margin-top:0"><img src="assets/oauth-sequence.png" style="width:100%"><figcaption>Figure 4. OAuth 2.0 / OpenID Connect login sequence.</figcaption></figure>
+<ol style="font-size:9pt; margin-top:0">
+  <li>The user clicks <b>Sign in with Google</b>; the browser opens <code>/oauth2/authorization/google</code>.</li>
+  <li>Spring Security redirects to Google with the client id, the <code>openid profile email</code> scopes and a random <code>state</code>.</li>
+  <li>After consent, Google redirects to <code>/login/oauth2/code/google</code> with a one-time code.</li>
+  <li>The backend exchanges the code for tokens server to server, using the client secret, which never reaches the browser.</li>
+  <li>Google returns an ID token with the email and whether it is verified. Unverified emails are refused.</li>
+  <li><code>OAuth2LoginSuccessHandler</code> looks the email up in <code>employees</code> joined with <code>departments</code>.</li>
+  <li>MySQL returns the department, or no row.</li>
+  <li><b>Role decision:</b> Admin department &rarr; ADMIN, anyone else &rarr; USER. The backend signs a JWT (HS256, issuer <code>academic-erp</code>, subject = email, name, role) valid for 120 minutes.</li>
+  <li>The backend ends the temporary OAuth session and redirects to <code>/oauth/callback#token=&lt;jwt&gt;</code>. A URL fragment is never sent to a server or in a Referer header.</li>
+  <li><code>OAuthCallback.jsx</code> stores the token in <code>sessionStorage</code>, clears it from the address bar and loads <code>/api/auth/me</code>.</li>
+  <li>Every API call carries <code>Authorization: Bearer &lt;jwt&gt;</code>.</li>
+  <li><code>JwtAuthFilter</code> checks signature and expiry; URL rules and <code>@PreAuthorize</code> check the role. Failures return JSON 401 or 403.</li>
+</ol>
+</div>
+<table class="grid" style="margin-top:4pt">
+  <tr><th>Action</th><th style="width:16%">Admin</th><th style="width:18%">Normal user</th><th style="width:18%">No or bad token</th></tr>
+  <tr><td>View courses and specialisations</td><td>200</td><td>200</td><td>401</td></tr>
+  <tr><td>Load the faculty list</td><td>200</td><td>403</td><td>401</td></tr>
+  <tr><td>Create a course (<code>POST /api/courses</code>)</td><td>201</td><td>403</td><td>401</td></tr>
+  <tr><td>Open the Create Course page</td><td>Shown</td><td>403 page</td><td>Sent to login</td></tr>
+</table>
+<p class="note">Table 7. Role-based access control.</p>
+<p><b>Why a JWT instead of a server session?</b> The API stays stateless, so any instance can verify a request without
+shared session storage. CSRF protection is unnecessary, because the token travels in a header that another site
+cannot make the browser send. <b>Why is the role in the database?</b> Google knows nothing about departments. Moving
+an employee into or out of the Admin department changes their role at the next sign-in, with no code change.</p>
+</section>
+
+<!-- ============================== 7 API ============================== -->
+<section class="chapter">
+<h1>7. API Abstraction and API Contracts</h1>
+<p>React pages never build URLs or headers themselves: every call goes through one module. On the backend, request and
+response bodies are Java records (DTOs), so JPA entities never leave the service layer. Sign-in endpoints are in section 6.</p>
+<h2>Frontend: <code>src/api/client.js</code></h2>
+<ul>
+  <li>One Axios instance: base URL <code>VITE_API_BASE_URL</code> (default <code>http://localhost:8081</code>), 15-second timeout. A request interceptor adds <code>Authorization: Bearer &lt;jwt&gt;</code> from <code>sessionStorage</code>; a response interceptor clears the token on 401 and returns to login.</li>
+  <li>Pages call named functions only: <code>courseApi.list()</code>, <code>courseApi.create(body)</code>, <code>lookupApi.specialisations()</code>, <code>lookupApi.faculty()</code>, <code>authApi.me()</code>. <code>parseApiError()</code> turns any error into <code>{ message, fieldErrors }</code>.</li>
+  <li>Backend: <code>CourseController</code> returns 201 + <code>Location</code>; <code>CourseService</code> owns the rules and the transaction; <code>CourseMapper</code> builds <code>CourseResponse</code>, sorting slots by weekday and time and prerequisites by code.</li>
+</ul>
+<table class="grid">
+  <tr><th style="width:8%">Method</th><th style="width:30%">Path</th><th style="width:15%">Role</th><th style="width:15%">Success</th><th>Purpose</th></tr>
+  <tr><td>GET</td><td><code>/api/auth/me</code></td><td>Admin, User</td><td>200</td><td>Signed-in user's email, name and role</td></tr>
+  <tr><td>GET</td><td><code>/api/courses</code></td><td>Admin, User</td><td>200</td><td>All courses</td></tr>
+  <tr><td>GET</td><td><code>/api/courses/{id}</code></td><td>Admin, User</td><td>200</td><td>One course</td></tr>
+  <tr><td>POST</td><td><code>/api/courses</code></td><td>Admin</td><td>201 + Location</td><td>Create a course</td></tr>
+  <tr><td>GET</td><td><code>/api/specialisations</code></td><td>Admin, User</td><td>200</td><td>Specialisation drop-down</td></tr>
+  <tr><td>GET</td><td><code>/api/employees/faculty</code></td><td>Admin</td><td>200</td><td>Faculty drop-down</td></tr>
+</table>
+<p class="note">Table 8. REST endpoints.</p>
+<div class="two">
+<div>
+<h2>Contract: <code>POST /api/courses</code> request</h2>
+<pre class="json">{
+  "courseCode": "CS601",
+  "name": "Enterprise Software Development",
+  "description": "Layered architecture, ORM, REST",
+  "year": 2026,  "term": "SPRING",
+  "credits": 4,  "capacity": 80,
+  "facultyId": 2,
+  "specialisationId": 5,
+  "schedules": [
+    { "day": "MONDAY",   "time": "10:00",
+      "room": "A201", "building": "Aryabhata Block" },
+    { "day": "THURSDAY", "time": "10:00",
+      "room": "A201", "building": "Aryabhata Block" }
+  ],
+  "prerequisiteIds": [2, 4]
+}</pre>
+</div>
+<div>
+<h2>Contract: response (real <code>GET /api/courses/2</code>)</h2>
+<pre class="json">{
+  "id": 2, "courseCode": "CS502",
+  "name": "Data Structures",
+  "description": "Lists, trees, graphs and hashing",
+  "year": 2026, "term": "FALL",
+  "credits": 4, "capacity": 100,
+  "faculty": { "id": 3, "name": "Priya Sharma",
+    "title": "Associate Professor",
+    "department": "Computer Science" },
+  "specialisations": [ { "id": 1, "code": "TSCD",
+    "name": "Theory and Systems in Computer Design" } ],
+  "schedules": [
+    { "id": 3, "day": "TUESDAY",  "time": "11:00",
+      "room": "R102", "building": "Ramanujan Block" },
+    { "id": 4, "day": "THURSDAY", "time": "11:00",
+      "room": "R102", "building": "Ramanujan Block" } ],
+  "prerequisites": [ { "id": 1, "courseCode": "CS501",
+    "name": "Programming Fundamentals" } ]
+}</pre>
+</div>
+</div>
+<table class="grid">
+  <tr><th style="width:27%">Field</th><th style="width:10%">Type</th><th style="width:10%">Required</th><th>Rule</th></tr>
+  <tr><td><code>courseCode</code></td><td>string</td><td>Yes</td><td>2&ndash;4 letters + 3 digits; unique, ignoring case</td></tr>
+  <tr><td><code>name</code> / <code>description</code></td><td>string</td><td>Yes / No</td><td>Up to 100 / 500 characters</td></tr>
+  <tr><td><code>year</code>, <code>term</code></td><td>int, enum</td><td>Yes</td><td>2000&ndash;2100; SPRING, SUMMER or FALL</td></tr>
+  <tr><td><code>credits</code>, <code>capacity</code></td><td>int</td><td>Yes</td><td>1&ndash;10; 1&ndash;1000 (decimals are rejected)</td></tr>
+  <tr><td><code>facultyId</code> / <code>specialisationId</code></td><td>int</td><td>No / Yes</td><td>An existing non-Admin employee / an existing specialisation</td></tr>
+  <tr><td><code>schedules</code></td><td>array</td><td>Yes</td><td>1&ndash;14 slots: day MONDAY&ndash;SUNDAY, time HH:mm, room and building required; no repeated day + time</td></tr>
+  <tr><td><code>prerequisiteIds</code></td><td>int array</td><td>No</td><td>Existing course ids, no repeats</td></tr>
+</table>
+<p class="note">Table 9. Create-course request fields.</p>
+</section>
+
+<!-- ============================== 8 EXCEPTIONS ============================== -->
+<section class="chapter">
+<h1>8. Exception Handling</h1>
+<p>Every error the API returns has <b>one JSON shape</b> and the correct status code. The only way to get a 500 is a
+genuine bug, and even then the body reveals no internal details.</p>
+<div class="two">
+<div>
+<h2>One error shape: <code>ApiError</code> (real response)</h2>
+<pre class="json">{
+  "timestamp": "2026-12-08T10:01:56.415818Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Validation failed",
+  "path": "/api/courses",
+  "fieldErrors": {
+    "courseCode": "Course code must be 2-4 letters
+                   followed by 3 digits, e.g. CS501",
+    "name": "Course name is required",
+    "credits": "Credits must be at most 10",
+    "capacity": "Capacity must be at least 1",
+    "schedules": "At least one schedule slot is required"
+  }
+}</pre>
+<p class="note">The keys of <code>fieldErrors</code> are the request's own field names, so the form shows each
+message under the matching input.</p>
+<ul class="note">
+  <li><b>Errors before any controller:</b> bad tokens are rejected in the security filter chain, whose entry point and access-denied handler write the same <code>ApiError</code> for 401 and 403.</li>
+  <li><b>MySQL down:</b> a 5-second pool timeout turns an outage into a quick 503.</li>
+  <li><b>Strict numbers:</b> <code>credits: 2.5</code> is rejected, not truncated to 2.</li>
+</ul>
+</div>
+<div>
+<h2>Three layers of checks</h2>
+<ol>
+  <li><b>Browser:</b> the form's <code>validate()</code> blocks obviously bad input before sending, with the same
+  field names and rules as the server.</li>
+  <li><b>Bean Validation:</b> <code>@NotBlank</code>, <code>@Min</code>, <code>@Max</code>, <code>@Pattern</code>,
+  <code>@Size</code> and <code>@NotEmpty</code> on the request records reject malformed input before any database work.</li>
+  <li><b>Business rules in <code>CourseService</code>:</b>
+    <ul>
+      <li>a duplicate code raises <code>DuplicateResourceException</code> (409)</li>
+      <li>an unknown specialisation, faculty member or prerequisite raises <code>BusinessValidationException</code> (400)</li>
+      <li>an Admin employee chosen as faculty raises <code>BusinessValidationException</code> (400)</li>
+      <li>clashing slots and a repeated prerequisite raise <code>BusinessValidationException</code> (400)</li>
+    </ul></li>
+</ol>
+<p>MySQL constraints are the final safety net, for example when two admins submit the same code at the same moment.</p>
+</div>
+</div>
+<h2>Table 10. Exception to HTTP status mapping in <code>GlobalExceptionHandler</code> (<code>@RestControllerAdvice</code>)</h2>
+<table class="grid">
+  <tr><th style="width:27%">Situation</th><th style="width:30%">Exception</th><th style="width:8%">Status</th><th>Example message</th></tr>
+  <tr><td>A field breaks a rule</td><td><code>MethodArgumentNotValidException</code></td><td>400</td><td>Credits must be at most 10</td></tr>
+  <tr><td>Bad JSON or a wrong type</td><td><code>HttpMessageNotReadableException</code></td><td>400</td><td>term: Invalid value 'WINTER'. Allowed: [SPRING, SUMMER, FALL]</td></tr>
+  <tr><td>Number too large for its type</td><td><code>InputCoercionException</code> (wrapped)</td><td>400</td><td>credits: Number is out of range</td></tr>
+  <tr><td>Bad id in the URL</td><td><code>MethodArgumentTypeMismatchException</code></td><td>400</td><td>Parameter 'id' has an invalid value 'abc'</td></tr>
+  <tr><td>A business rule fails</td><td><code>BusinessValidationException</code></td><td>400</td><td>Two schedule slots clash: MONDAY 09:00 appears more than once</td></tr>
+  <tr><td>No sign-in, bad or expired token</td><td><code>AuthenticationException</code>, JWT filter</td><td>401</td><td>Please sign in first</td></tr>
+  <tr><td>Normal user tries an Admin action</td><td><code>AccessDeniedException</code></td><td>403</td><td>You do not have permission to perform this action</td></tr>
+  <tr><td>Course id does not exist</td><td><code>ResourceNotFoundException</code></td><td>404</td><td>Course with id 9999 not found</td></tr>
+  <tr><td>Wrong method, URL or media type</td><td>Spring <code>ErrorResponse</code> exceptions</td><td>405/404/415</td><td>Status kept from Spring</td></tr>
+  <tr><td>Duplicate course code</td><td><code>DuplicateResourceException</code></td><td>409</td><td>A course with code CS501 already exists</td></tr>
+  <tr><td>A DB constraint fires (race)</td><td><code>DataIntegrityViolationException</code></td><td>409</td><td>The data conflicts with existing records (constraint name hidden)</td></tr>
+  <tr><td>MySQL is down</td><td><code>CannotCreateTransactionException</code>, <code>DataAccessResourceFailureException</code></td><td>503</td><td>The database is currently unavailable. Please try again shortly.</td></tr>
+  <tr><td>Anything else (a real bug)</td><td><code>Exception</code></td><td>500</td><td>An unexpected error occurred (details only in the server log)</td></tr>
+</table>
+
+</section>
+
+<!-- ============================== 9 SCREENSHOTS ============================== -->
+<section class="chapter">
+<h1>9. Screenshots of the Working Application</h1>
+<p>Taken from the running application: frontend on port 5173, backend on port 8081, MySQL with the seed data. They
+cover the normal flow and the exception flow for both roles. Real API responses are shown as JSON in sections 7 and 8.</p>
+<div class="shots">
+  <figure class="shot"><div class="crop"><img src="assets/shot-01-login.png"></div><figcaption>Figure 5. Login page: one Google sign-in button for both roles.</figcaption></figure>
+  <figure class="shot"><div class="crop"><img src="assets/shot-02-admin-catalogue.png"></div><figcaption>Figure 6. Admin: course catalogue with the Admin badge and the Create course link.</figcaption></figure>
+  <figure class="shot"><div class="crop"><img src="assets/shot-04-client-validation.png"></div><figcaption>Figure 7. Exception flow: an empty form is stopped in the browser, with a message under each field.</figcaption></figure>
+  <figure class="shot"><div class="crop"><img src="assets/shot-05-server-duplicate.png"></div><figcaption>Figure 8. Exception flow: the existing code CS501 gets a 409 from the server, shown under Course code.</figcaption></figure>
+  <figure class="shot"><div class="crop"><img src="assets/shot-06-created.png"></div><figcaption>Figure 9. Normal flow: CS620 is created (201) and highlighted in the catalogue.</figcaption></figure>
+  <figure class="shot"><div class="crop"><img src="assets/shot-07-user-catalogue.png"></div><figcaption>Figure 10. Normal user: read-only catalogue with the Normal User badge and no Create link.</figcaption></figure>
+  <figure class="shot"><div class="crop"><img src="assets/shot-08-user-forbidden.png"></div><figcaption>Figure 11. Normal user opens <code>/courses/new</code> directly: 403 Not Authorised (the API also returns 403).</figcaption></figure>
+</div>
+</section>
+
+<!-- ============================== 10 + 11 + 12 ============================== -->
+<section class="chapter">
+<h1>10. Testing</h1>
+<p>The backend has <b>48 automated tests</b>. All pass against the real MySQL database with <code>mvn test</code>.</p>
+<table class="grid">
+  <tr><th style="width:26%">Test class</th><th style="width:7%">Tests</th><th>What it proves</th></tr>
+  <tr><td><code>SecurityIntegrationTest</code></td><td>14</td><td>No, forged or expired token &rarr; 401. A normal user can read but gets 403 on create. <code>/api/auth/me</code> returns the right role. An Admin can create (201). Google sign-in redirects correctly. The login handler maps an Admin-department email to ADMIN and anyone else to USER.</td></tr>
+  <tr><td><code>CourseApiEdgeCaseTest</code></td><td>31</td><td>26 bad requests, each checked for its exact status and field. Also: input is normalised (lower-case code, seconds on times, room case), empty body &rarr; 400, wrong content type &rarr; 415, bad id &rarr; 400, unknown id &rarr; 404, wrong method &rarr; 405.</td></tr>
+  <tr><td><code>GlobalExceptionHandlerTest</code></td><td>3</td><td>DB constraint error &rarr; 409 without leaking the constraint name; DB outage &rarr; 503; a real bug &rarr; generic 500.</td></tr>
+</table>
+<p class="note">Table 11. Automated test suites.</p>
+<p><b>Manual checks on the running app:</b> 5 simultaneous creates of the same code gave exactly one 201 and four 409s
+with no duplicate rows; a name with accents and an emoji was stored and shown correctly; the full flow was tested
+in Chrome for both roles, including browser errors, server field errors and the 403 page.</p>
+
+<h1 style="margin-top:14pt">11. How to Run and Repository</h1>
+<p><b>Repository:</b> <a href="https://github.com/Amanrajput1206/ESD-Final-Project">https://github.com/Amanrajput1206/ESD-Final-Project</a></p>
+<p><b>Prerequisites:</b> Java 17, Maven, Node.js 18+, MySQL 8+, and a Google OAuth client with redirect URI
+<code>http://localhost:8081/login/oauth2/code/google</code>.</p>
+<ol>
+  <li><b>Database:</b> run <code>db/create_tables.sql</code>, then <code>db/alter_tables.sql</code>, then
+  <code>db/insert_data.sql</code>. The Admin demo account's Gmail must be employee 1 (Admin department).</li>
+  <li><b>Secrets:</b> copy <code>backend/secrets.properties.example</code> to <code>backend/secrets.properties</code> and set
+  <code>DB_PASSWORD</code>, <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code> and a <code>JWT_SECRET</code> of at
+  least 32 characters. The file is git-ignored.</li>
+  <li><b>Backend:</b> <code>cd backend</code> and <code>mvn spring-boot:run</code> (port 8081).</li>
+  <li><b>Frontend:</b> <code>cd frontend</code>, <code>npm install</code>, <code>npm run dev</code> (port 5173).</li>
+  <li>Open <code>http://localhost:5173</code> and sign in with Google: the Admin Gmail gets the Admin role, any other
+  account the Normal User role.</li>
+</ol>
+
+<h1 style="margin-top:14pt">12. Conclusion</h1>
+<p>The project delivers use case 2.2 end to end:</p>
+<ul>
+  <li>Google sign-in, with the role taken from the employee's department in the database.</li>
+  <li>A role-protected form covering credits, capacity, schedule, specialisation and prerequisites.</li>
+  <li>A normalised MySQL schema whose constraints back up every server-side check.</li>
+  <li>One consistent error contract, verified by 48 automated tests, so expected mistakes never cause a 500.</li>
+</ul>
+<p>The layered design keeps changes local. A new course field touches the SQL scripts, the entity, the request and
+response DTOs, the mapper and the form. A new rule touches only <code>CourseService</code> and its test table.</p>
+</section>
+
+<!-- ============================== APPENDIX ============================== -->
+<section class="chapter">
+<h1>Appendix A. SQL Scripts</h1>
+<h2 style="margin-top:4pt">A.1 create_tables.sql</h2>
+<pre class="sql">{{CREATE_SQL}}</pre>
+<h2>A.2 alter_tables.sql</h2>
+<pre class="sql">{{ALTER_SQL}}</pre>
+<h2>A.3 insert_data.sql</h2>
+<pre class="sql">{{INSERT_SQL}}</pre>
+</section>
+
+</body>
+</html>
