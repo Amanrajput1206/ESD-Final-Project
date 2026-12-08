@@ -4,6 +4,7 @@ import com.academicerp.dto.FacultyDto;
 import com.academicerp.dto.SpecialisationDto;
 import com.academicerp.service.LookupService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,6 +26,7 @@ public class LookupController {
 
     /** Optional faculty drop-down. */
     @GetMapping("/employees/faculty")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<FacultyDto> getFaculty() {
         return lookupService.getFaculty();
     }
